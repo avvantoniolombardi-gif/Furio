@@ -81,7 +81,7 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:88dvh;margin:aut
 'use strict';
 var M=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'],
 G=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'],
-NOMI={'Conto Revolute':'Revolut','Wellfare':'Welfare','Buoni Pasto':'Buoni pasto'};
+NOMI={'Conto Revolute':'Revolut','Wellfare':'Welfare','Buoni Pasto':'Buoni pasto','Scalable':'Liquidità Conto Titoli'};
 var D=null,V='home',occupato=false,ultimo=0,A={s:null,m:null,t:0,cat:'',g:null,p:0,ft:'',fs:''},S={pag:0,fino:45,q:'',f:{}},Q=null,N=null;
 function $(i){return document.getElementById(i)}
 function leggi(k){try{return JSON.parse(localStorage.getItem('furio_'+k))}catch(e){return null}}
@@ -225,7 +225,7 @@ var LOCALI={
   titolo:function(p){
     var t=D.titoli,c=p.tipo==='compra',v=t.voci.filter(function(x){return x[1].toLowerCase()===p.nome.toLowerCase()})[0],sc=D.saldi.filter(function(s){return s[0].toLowerCase()==='scalable'})[0],i={},nc;
     if(p.data.slice(0,7)<t.mese)errL('La tabella dei titoli più recente è in '+t.foglio+': usa una data di quel mese.');
-    if(c&&(!sc||sc[1]<p.cent))errL('Su Scalable non c\'è abbastanza liquidità. Registra prima il giroconto.');
+    if(c&&(!sc||sc[1]<p.cent))errL('Nella Liquidità Conto Titoli non c\'è abbastanza denaro. Registra prima il giroconto.');
     if(!v){if(!c)errL('Titolo non trovato.');v=[p.gruppo||'Conto Titoli',p.nome,0,0,0,'','',p.isin||''];var k=-1;t.voci.forEach(function(x,j){if(x[0]===v[0])k=j});t.voci.splice(k+1,0,v)}
     var q0=v[2]?v[4]||p.posseduta||0:0;if(v[2]&&!q0)errL('Scrivi quanto ne possiedi già.');if(!c&&p.quantita>q0+1e-9)errL('Ne possiedi solo '+qit(q0)+'.');
     var q1=c?q0+p.quantita:Math.max(0,q0-p.quantita);if(q1<1e-8)q1=0;nc=c?v[2]+p.cent:q0?Math.round(v[2]*q1/q0):0;
@@ -269,7 +269,7 @@ function home(){
   $('p').innerHTML='<div class="r testa"><div><h1 style="color:var(--acc)">Furio</h1><div class="sub" id="st">'+esc(quando())+'</div></div><button class="ic" id="im" aria-label="Impostazioni"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button></div>'+
   (D.prova?'<div class="avv">Stai lavorando sulla copia di prova: il file vero non viene toccato.</div>':'')+avvisoNot()+(function(){var x=mesePrev();return x.fonte<m&&D.mesi.indexOf(x.fonte)>=0?'<div class="card pila"><div><h2>Previsione di '+mese(x.mese)+'</h2><div class="sub">'+grande(mese(x.fonte))+' è finito: la bozza si può preparare.</div></div><button class="go" id="pv" style="min-height:46px">Prepara la bozza</button></div>':''})()+
   '<section class="card blu"><div style="font-size:15px">Saldo di '+mese(m)+', a oggi</div><div class="big">'+seg(a.d)+' €</div><div class="g2" style="margin:6px 0 10px"><div><div class="sub">Entrate</div><b>'+eur(a.e)+'</b></div><div><div class="sub">Uscite</div><b>'+eur(a.u)+'</b></div></div><div style="border-top:1px solid #5279b3;padding-top:10px;font-size:14px">Previsto a fine mese: <b>'+seg(t.d)+' €</b>'+(man<0?', con '+eur(-man)+' ancora da pagare':man>0?', con '+eur(man)+' ancora da incassare':'')+'</div></section>'+
-  '<section class="card" style="padding-bottom:4px"><div class="r" style="padding-bottom:8px"><h2>Saldi dei conti</h2><b>'+eur(tot)+'</b></div>'+(c.length?c.map(function(s){return s[2]?'<button class="r riga" id="vt" style="width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left"><span>Titoli <span class="sub">capitale investito</span></span><b>'+eur(s[1])+' ›</b></button>':'<button class="r riga" data-conto="'+esc(s[0])+'" style="width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left"><span>'+esc(conto(s[0]))+'</span><b class="'+(s[1]<0?'neg':'')+'">'+eur(s[1])+' ›</b></button>'}).join(''):'<p class="sub">Nel file manca il foglio di '+mese(m)+'.</p>')+'</section>'+
+  '<section class="card" style="padding-bottom:4px"><div class="r" style="padding-bottom:8px"><h2>Saldi dei conti</h2><b>'+eur(tot)+'</b></div>'+(c.length?c.map(function(s){return s[2]?'<button class="r riga" id="vt" style="width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left"><span>Conto Titoli <span class="sub">capitale</span></span><b style="white-space:nowrap">'+eur(s[1])+' ›</b></button>':'<button class="r riga" data-conto="'+esc(s[0])+'" style="width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left"><span>'+esc(conto(s[0]))+'</span><b class="'+(s[1]<0?'neg':'')+'">'+eur(s[1])+' ›</b></button>'}).join(''):'<p class="sub">Nel file manca il foglio di '+mese(m)+'.</p>')+'</section>'+
   errate().map(function(o){return '<div class="avv" style="background:var(--kob);color:#8f1a1a"><b>Modifica non salvata nel file</b><br>'+esc(descrivi(o))+'<br>'+esc(o.err)+'<div class="g2" style="margin-top:8px"><button class="alt" data-rip="'+o.id+'">Riprova</button><button class="alt neg" data-but="'+o.id+'">Scarta</button></div></div>'}).join('')+
   (D.problemi.length?'<div class="avv"><b>Da controllare nel file</b><br>'+D.problemi.map(esc).join('<br>')+'</div>':'');
   $('im').onclick=impostazioni;if($('pv'))$('pv').onclick=apriPrev;if($('vt'))$('vt').onclick=function(){vai('titoli')};
@@ -641,7 +641,7 @@ function conti(){
 }
 function unConto(c,s){
   var sc=c.toLowerCase()==='scalable';
-  apri(titolo(conto(c))+'<div class="pila">'+(sc?'<div class="sub">Il nome Scalable non si può cambiare: serve a riconoscere gli acquisti e le vendite di titoli.</div>':'<div><label class="t" for="cn">Nome del conto</label><input class="c" id="cn" maxlength="30" value="'+esc(conto(c))+'"></div><div class="sub">Il nome cambia anche nel file, in tutti i fogli mensili.</div><button class="go" id="cs">Salva il nome</button>')+
+  apri(titolo(conto(c))+'<div class="pila">'+(sc?'<div class="sub">È la liquidità del Conto Titoli. Nel file Google la colonna si chiama Scalable: lasciala così, Furio e la dashboard la riconoscono da quel nome.</div>':'<div><label class="t" for="cn">Nome del conto</label><input class="c" id="cn" maxlength="30" value="'+esc(conto(c))+'"></div><div class="sub">Il nome cambia anche nel file, in tutti i fogli mensili.</div><button class="go" id="cs">Salva il nome</button>')+
   '<button class="alt neg" id="ct">Togli da Furio</button><div class="sub">'+(s?'Per toglierlo il saldo deve essere zero: ora è '+eur(s)+'.':'Sparisce dalle scelte dell\'app. Nel file la colonna e lo storico restano.')+'</div></div>');
   if($('cs'))$('cs').onclick=function(){var x=$('cn').value.trim();if(!x)return msg('Scrivi un nome.',true);if(x===c)return chiudi();
     salva('rinominaConto',{conto:c,nome:x},'Nome cambiato nel file').then(function(){N=null;chiudi()},function(){})};
