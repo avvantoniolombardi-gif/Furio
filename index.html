@@ -350,11 +350,15 @@ function pac(n){var z=senzaRata(n).match(/^acquisto (.+) - pac(?: (.+))?$/i);ret
 function ePac(s){return s[2].toLowerCase()==='risparmi'&&!!pac(s[4])}
 function cartaDi(c){return D.carte.filter(function(x){return x[0]===c})[0]}
 /* conti di una scadenza: dal foglio del mese, dalla ripetizione, oppure dall'ultima voce uguale. {c:[conti],v:conto di arrivo di un giroconto} */
+function totR(n){var x=String(n).match(/rata \d+\/(\d+)$/i);return x?+x[1]:0}
+/* stessa serie: stesso nome e stesso numero di rate; senza rate, stesso importo (come stessaSerie_ in Codice.gs) */
+function pariS(a,b){var n=totR(a[4]);return chiaveV(a)===chiaveV(b)&&totR(b[4])===n&&(n?(a[5]<0)===(b[5]<0):a[5]===b[5])}
+function diSerie(s,y){if(y.length<5)return true;var n=totR(s[4]);return y[4]===n&&(n?(y[3]<0)===(s[5]<0):y[3]===s[5])}
 function contiS(s){
   if(!IX){IX={};[D.movimenti,D.altre].forEach(function(L){L.forEach(function(r){if(r[8].length)(IX[chiaveV(r)]=IX[chiaveV(r)]||[]).push(r)})})}
   var k=chiaveV(s),L=IX[k]||[],m=null,p=1e9,u=null,uh=false;
   L.forEach(function(r){if(r[0].slice(0,7)===s[0].slice(0,7)){var z=Math.abs(new Date(r[0])-new Date(s[0]))/864e5+(r[5]===s[5]||giroR(r,s[5])?0:50);if(z<p){p=z;m=r}}var h=r[5]===s[5]||giroR(r,s[5]);if(!u||(h&&!uh)||(h===uh&&r[0]>u[0])){u=r;uh=h}});
-  if(!m){var x=D.serie.filter(function(y){return y[0]===k})[0];if(x)return {c:[x[1]].concat(x[2]||[]),v:x[2]||''};m=u}
+  if(!m){var x=D.serie.filter(function(y){return y[0]===k&&diSerie(s,y)})[0];if(x)return {c:[x[1]].concat(x[2]||[]),v:x[2]||''};m=u}
   if(!m)return {c:[],v:''};
   var c=[],v='';for(var i=0;i<m[8].length;i+=2)c.push(D.conti[m[8][i]]);
   if(m[5]===0&&m[8].length===4){if(m[8][1]>0)c.reverse();v=c[1]}
@@ -409,7 +413,7 @@ var LOCALI={
       if(D.scadenze.some(function(s){return s[0]===d&&chiaveV(s)===chiaveV(v)}))r.giaPresenti++;
       else{D.scadenze.push([d,0,p.tip,p.spec,nk,ct,99999,p.notifica===false?0:1]);r.scadenzario++}
       if(f<0)r.inAttesa++;else if(!D.movimenti.some(function(m){return m[0]===d&&chiaveV(m)===chiaveV(v)})&&!D.altre.some(function(m){return m[0]===d&&chiaveV(m)===chiaveV(v)})){var i={};i[p.conto]=ct;if(p.verso)i[p.verso]=-ct;metti(d,0,p.tip,p.spec,nk,i)}}
-    D.serie.push([chiaveV(v),p.conto,p.verso||'']);return r},
+    D.serie.push([chiaveV(v),p.conto,p.verso||'',ct,n>1?n:0,p.ogni]);return r},
   titolo:function(p){
     var t=D.titoli,c=p.tipo==='compra',v=t.voci.filter(function(x){return x[1].toLowerCase()===p.nome.toLowerCase()})[0],sc=D.saldi.filter(function(s){return t.conto?s[0]===t.conto:s[0].toLowerCase()==='scalable'})[0],i={},nc;
     if(p.data.slice(0,7)<t.mese)errL('La tabella dei titoli più recente è in '+t.foglio+': usa una data di quel mese.');
@@ -794,10 +798,37 @@ function listaS(){
 }
 function campana(s){var n=s[7]?0:1;return accoda('notifica',{voce:s.slice(0,7),attiva:!!n},n?'Notifica attiva':'Notifica disattivata per questa scadenza')}
 /* tutto quello che si puo' cambiare di una scadenza. n (nuovo) contiene solo i campi cambiati */
+function passo(a,b){return (+b.slice(0,4)-a.slice(0,4))*12+(+b.slice(5,7)-a.slice(5,7))}
+function ogniT(k){return k===1?'ogni mese':'ogni '+k+' mesi'}
+function cadenza(s,ug){var d=[s[0]].concat(ug.map(function(z){return z[0]})).sort(),k=0;for(var i=1;i<d.length;i++){var x=passo(d[i-1],d[i]);if(x>0&&(!k||x<k))k=x}return [1,2,3,6,12].indexOf(k)<0?0:k}
+function comeR(s,ug){var y=D.serie.filter(function(z){return z[0]===chiaveV(s)&&diSerie(s,z)})[0],n=totR(s[4]),k=y&&y[5]||cadenza(s,ug);
+  return n?n+' rate'+(k?', '+ogniT(k):''):y?'Sempre'+(k?', '+ogniT(k):''):ug.length?'Fino al '+it(ug.map(function(z){return z[0]}).sort().pop()):'Mai'}
+/* cambia Mai / Sempre / Fino a... di una scadenza gia' inserita: stesse regole di ripeti_ in Codice.gs */
+function ripetiD(s,ug,st,torna){
+  var n0=totR(s[4]),viva=D.serie.some(function(z){return z[0]===chiaveV(s)&&diSerie(s,z)}),f={modo:n0?'fino':viva||ug.length?'sempre':'mai',ogni:cadenza(s,ug)||1,rate:String(n0?ug.length+1:12)};
+  var date=[s[0]].concat(ug.map(function(z){return z[0]})).sort(),base=date.reduce(function(x,d){return d.slice(8)>x.slice(8)?d:x});
+  var dis=function(){
+    var r=+f.rate,okR=r===Math.round(r)&&r>=2&&r<=120,riga=!n0&&date.every(function(d){var k=passo(base,d);return k%f.ogni===0&&mesi(base,k)===d}),t,via=ug.length;
+    if(f.modo==='mai')t=via?'Resta solo quella del '+it(s[0])+'. '+(via===1?'Viene eliminata 1 scadenza successiva.':'Vengono eliminate '+via+' scadenze successive.'):'Resta solo quella del '+it(s[0])+'.';
+    else if(f.modo==='sempre'){if(riga){via=0;t=eur(Math.abs(s[5]))+' '+ogniT(f.ogni)+', senza una fine. '+(ug.length?'Quelle già inserite non cambiano: Furio continua dopo il '+it(date[date.length-1])+'.':'Furio aggiunge le successive.')}
+      else t=eur(Math.abs(s[5]))+' '+ogniT(f.ogni)+' dal '+it(s[0])+', senza una fine.'+(via?' Le '+via+' successive vengono riscritte.':'')}
+    else t=okR?r+' rate da '+eur(Math.abs(s[5]))+', '+ogniT(f.ogni)+'. Quella del '+it(s[0])+' diventa la rata 1, l\'ultima è il '+it(mesi(s[0],(r-1)*f.ogni))+'.'+(via?' Le '+via+' successive vengono riscritte.':''):'Le rate devono essere tra 2 e 120.';
+    apri(titolo('Si ripete')+'<div class="pila"><div class="sub">'+esc(nomeS(s))+' · '+it(s[0])+'</div><div class="g3">'+[['mai','Mai'],['sempre','Sempre'],['fino','Fino a…']].map(function(x){return '<button type="button" class="chip" data-rm="'+x[0]+'" aria-pressed="'+(x[0]===f.modo)+'">'+x[1]+'</button>'}).join('')+'</div>'+
+      (f.modo==='mai'?'':'<div class="g2"><div><label class="t" for="ro">Ogni</label><select class="c" id="ro">'+[1,2,3,6,12].map(function(k){return '<option value="'+k+'"'+(k===f.ogni?' selected':'')+'>'+(k===1?'mese':k+' mesi')+'</option>'}).join('')+'</select></div>'+(f.modo==='fino'?'<div><label class="t" for="rr">Numero di rate</label><input class="c" id="rr" inputmode="numeric" value="'+esc(f.rate)+'"></div>':'')+'</div>')+
+      '<div class="box" id="rt" aria-live="polite">'+t+'</div><button class="go" id="rs">Applica</button><button class="alt" id="ri2">Indietro</button></div>');
+    $('dl').querySelector('.g3').onclick=function(e){var b=e.target.closest('[data-rm]');if(b){f.modo=b.dataset.rm;dis()}};
+    if($('ro'))$('ro').onchange=function(){f.ogni=+this.value;dis()};if($('rr'))$('rr').oninput=function(){f.rate=this.value.replace(/\D/g,'');dis();var x=$('rr');x.focus();x.setSelectionRange(9,9)};
+    $('ri2').onclick=torna;
+    var vai2=function(){if(f.modo==='fino'&&!okR)return msg('Le rate devono essere tra 2 e 120.',true);$('rs').textContent='Scrivo nel file, può volerci un minuto…';
+      salva('ripeti',{voce:s.slice(0,7),modo:f.modo,ogni:f.ogni,rate:r,conto:st.conto,verso:st.tipo==='giroconto'?st.verso:'',notifica:!!s[7]},function(x){return 'Ripetizione cambiata'+(x.rimaste?'. '+x.rimaste+' righe dei mesi sono usate da altre formule: toglile dal file':'')}).then(chiudi,function(){if($('rs'))$('rs').textContent='Applica'})};
+    if(via)conferma($('rs'),vai2,'Tocca ancora per confermare');else $('rs').onclick=vai2;
+  };
+  dis();
+}
 function dettaglio(s){
   var k=contiS(s),P=ePac(s),giro=!!k.v&&!P,multi=k.c.length>(giro?2:1),fatta=!!s[1],m=s[0].slice(0,7),rata=(s[4].match(/rata \d+\/\d+$/i)||[''])[0],
   st={tipo:giro?'giroconto':s[5]>0?'entrata':'spesa',imp:fmt(Math.abs(s[5])),data:s[0],conto:k.c[0]||'',verso:giro?k.v:'',tip:s[2],spec:s[3],nota:senzaRata(s[4]),tx:'',sx:''},z0=Object.assign({},st);
-  var altre=fatta?[]:D.scadenze.filter(function(z){return z!==s&&!z[1]&&z[0]>=s[0]&&chiaveV(z)===chiaveV(s)}),serie=D.serie.some(function(z){return z[0]===chiaveV(s)}),rip=!fatta&&(altre.length||serie);
+  var altre=fatta?[]:D.scadenze.filter(function(z){return z!==s&&!z[1]&&z[0]>=s[0]&&chiaveV(z)===chiaveV(s)}),serie=D.serie.some(function(z){return z[0]===chiaveV(s)&&diSerie(s,z)}),ug=altre.filter(function(z){return pariS(s,z)}),rip=!fatta&&(altre.length||serie);
   var cp=function(id,l,h){return '<div><label class="t" for="'+id+'">'+l+'</label>'+h+'</div>'},
   sel=function(id,v){var L=visibili();if(v&&L.indexOf(v)<0)L=[v].concat(L);return '<select class="c" id="'+id+'"'+(multi?' disabled':'')+'>'+(v?'':'<option value="">Non indicato</option>')+L.map(function(c){return '<option value="'+esc(c)+'"'+(c===v?' selected':'')+'>'+esc(conto(c))+'</option>'}).join('')+'</select>'};
   var dis=function(){
@@ -810,6 +841,7 @@ function dettaglio(s){
       cp('do','Nota','<input class="c" id="do" maxlength="100" value="'+esc(st.nota)+'">'+(rata?'<div class="sub">'+grande(rata.toLowerCase())+': il numero resta.</div>':'')))+
     (multi?'<div class="sub">Usa più conti: importo e conti si cambiano dal file.</div>':'')+
     (fatta||!s[5]?'':'<label class="r sw"><span>Notifica il giorno prima e il giorno stesso</span><input type="checkbox" role="switch" id="dn"'+(s[7]?' checked':'')+'></label>')+
+    (P||fatta||multi||!s[5]?'':'<div class="card r" style="margin:0;padding:8px 14px"><span><span class="sub">Si ripete</span><br>'+comeR(s,ug)+'</span><button type="button" class="alt" id="drp" style="width:auto;min-height:44px;padding:0 14px;flex:none">Cambia</button></div>')+
     (P&&fatta?'':'<button class="go" id="ds">Salva le modifiche</button><button class="alt neg" id="de">Elimina'+(rip?' solo questa':'')+'</button>'+(rip?'<button class="alt neg" id="dz">Elimina questa e le successive</button>':''))+'</div>');
     var su=function(id,c,ev,d){var x=$(id);if(x)x.addEventListener(ev||'input',function(){st[c]=x.value;if(d)dis()})};
     su('di','imp');su('dd','data','change');su('dc','conto','change');su('dv','verso','change');su('do','nota');su('dtx','tx');su('dsx','sx');su('dz2','spec','change',1);
@@ -817,8 +849,9 @@ function dettaglio(s){
     [].forEach.call($('dl').querySelectorAll('[data-ti]'),function(b){b.onclick=function(){var t=b.dataset.ti;if(t===st.tipo)return;st.tipo=t;
       if(t==='giroconto'){st.tip=z0.tipo===t?z0.tip:'Risparmi';st.spec=z0.tipo===t?z0.spec:'Ricarica Plafond';if(!st.verso)st.verso=visibili().filter(function(c){return c!==st.conto})[0]||''}
       else if(st.tip==='Risparmi'){st.tip=z0.tip!=='Risparmi'?z0.tip:'*';st.spec=z0.tip!=='Risparmi'?z0.spec:'*'}dis()}});
+    if($('drp'))$('drp').onclick=function(){if(JSON.stringify(st)!==JSON.stringify(z0))return msg('Hai cambiato altri dati: salvali prima, poi cambia la ripetizione.',true);if(!st.conto)return msg('Prima scegli il conto e salva.',true);ripetiD(s,ug,st,dis)};
     if($('dn'))$('dn').onchange=function(){s=trovaS(s).s;campana(s).then(function(){disegna(true)},function(){$('dn')&&($('dn').checked=!$('dn').checked)})};
-    if($('dz'))conferma($('dz'),function(){var b=$('dz');b.textContent='Elimino, può volerci un minuto…';salva('eliminaSerie',{voce:s.slice(0,7)},function(r){return (r.scadenze===1?'Eliminata 1 scadenza':'Eliminate '+r.scadenze+' scadenze')+(r.rimaste?'. '+r.rimaste+' righe dei mesi sono usate da altre formule: toglile dal file':'')}).then(function(){chiudi();disegna(true)},function(){chiudi()})},'Tocca ancora: ne elimini '+(altre.length+1));
+    if($('dz'))conferma($('dz'),function(){var b=$('dz');b.textContent='Elimino, può volerci un minuto…';salva('eliminaSerie',{voce:s.slice(0,7)},function(r){return (r.scadenze===1?'Eliminata 1 scadenza':'Eliminate '+r.scadenze+' scadenze')+(r.rimaste?'. '+r.rimaste+' righe dei mesi sono usate da altre formule: toglile dal file':'')}).then(function(){chiudi();disegna(true)},function(){chiudi()})},'Tocca ancora: ne elimini '+(ug.length+1));
     if($('de'))conferma($('de'),function(){accoda('eliminaScadenza',{voce:s.slice(0,7)},function(r){return r.mensile?'Eliminata':'Eliminata dallo Scadenzario. Nel foglio mensile non c\'è una riga identica: controlla'}).then(function(){chiudi();disegna(true)},function(){})});
     if($('ds'))$('ds').onclick=salvaD;
   };
