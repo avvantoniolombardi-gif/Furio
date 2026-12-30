@@ -365,7 +365,7 @@ function importoR(r,c){if(r[8].length!==2)errL('Questa voce usa più conti: camb
 var LOCALI={
   movimento:function(p){
     var i={},c=p.tipo==='entrata'?p.cent:-p.cent;i[p.conto]=c;
-    if(p.tipo==='giroconto'){i[p.verso]=p.cent;metti(p.data,p.pagata,'Risparmi','Ricarica Plafond',p.nota||p.verso,i)}else metti(p.data,p.pagata,p.tip,p.spec,p.nota,i);
+    if(p.tipo==='giroconto'){i[p.verso]=p.cent;metti(p.data,p.pagata,p.tip||'Risparmi',p.tip?p.spec:'Ricarica Plafond',p.nota||p.verso,i)}else metti(p.data,p.pagata,p.tip,p.spec,p.nota,i);
     return {foglio:D.fogli[foglioDi(p.data.slice(0,7))]}},
   modificaMovimento:function(p){
     var x=trovaM(p.voce,p.foglio),r=x.r,s=null;try{s=trovaS(p.voce).s}catch(e){}
@@ -442,10 +442,28 @@ function chiaveF(s){return s[0]+'|'+chiaveV(s)+'|'+s[5]}
 function vai(v){V=v;S.f={};if(v!=='aggiungi')N=null;disegna()}
 $('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.v)vai(b.dataset.v)};
 
+function daEmail(v){v=v.trim();return v.match(/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)#([0-9a-f]{64})$/)||(LOC&&v.match(/^(http:\/\/localhost:\d+\/exec)#([0-9a-f]{64})$/))}
+/* nuovo codice senza scollegare: le modifiche in attesa restano e partono verso il nuovo indirizzo */
+function cambiaCodice(){
+  apri(titolo('Cambia codice')+'<div class="pila"><div>Copia tutta la riga che inizia con https dall\'ultima email "Furio: codice di collegamento" e incollala qui.'+(attesa()?' Le modifiche in attesa vengono conservate e inviate al file.':'')+'</div><div><label class="t" for="cd2">Nuovo codice</label><input class="c" id="cd2" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button class="go" id="cg2">Usa questo codice</button></div>');
+  $('cg2').onclick=function(){var b=this,m=daEmail($('cd2').value),v=leggi('codice');if(!m)return msg('Il codice non è completo. Copia tutta la riga dell\'email.',true);
+    if(inCorso||invio)return msg('Furio sta ancora provando a collegarsi: riprova tra qualche secondo.',true);
+    inCorso=true;b.disabled=true;b.textContent='Provo il codice…';scrivi('codice',{u:m[1],k:m[2]});
+    chiama('dati',{versione:''}).then(function(d){
+      if(attesa()&&!!d.prova!==!!(BASE&&BASE.prova))throw new Error('Il nuovo script lavora su un altro file: avvia passaAlFileVero, poi riprova.');
+      BASE=d;scrivi('dati',d);localStorage.removeItem('furio_notifiche');ricalcola();inCorso=false;chiudi();disegna(true);msg('Furio è collegato');aggiorna(false);
+      if(supporta()&&Notification.permission==='granted')iscrivi().catch(function(){});
+    }).catch(function(e){inCorso=false;scrivi('codice',v);b.disabled=false;b.textContent='Usa questo codice';msg(e.message,true)})};
+}
+function inAttesa(){
+  var L=CODA.filter(function(o){return o.s==='a'});
+  apri(titolo('Modifiche in attesa')+'<div class="sub" style="margin-bottom:8px">Non sono ancora nel file Google. L\'ora è quella in cui le hai fatte.</div><div class="card lista" style="padding:0 14px">'+(L.length?L.map(function(o,i){var p=o.dati,n=p.nuovo||p,t=new Date(parseInt(o.id.split('-')[0],36)),z=function(x){return ('0'+x).slice(-2)},c=[p.conto||n.conto,p.verso||n.verso].filter(Boolean).map(conto).join(' → ');
+    return '<div class="sc"><div class="txt"><span>'+(i+1)+'. '+esc(descrivi(o))+(o.azione==='paga'?(p.pagata?' (fatta)':' (da fare)'):'')+'</span><span class="sub">'+z(t.getDate())+'/'+z(t.getMonth()+1)+' ore '+z(t.getHours())+':'+z(t.getMinutes())+(c?' · '+esc(c):'')+(o.azione==='scadenza'&&p.modo!=='mai'?' · '+(p.modo==='sempre'?'sempre':p.rate+' rate')+', ogni '+(p.ogni===1?'mese':p.ogni+' mesi'):'')+'</span></div></div>'}).join(''):'<div class="sc">Nessuna: è tutto nel file.</div>')+'</div>');
+}
 function collega(){
   $('p').innerHTML='<h1 style="color:var(--acc);margin-bottom:12px">Furio</h1><div class="card pila"><h2>Collega Furio al tuo file</h2><p style="margin:0">Apri l\'email "Furio: codice di collegamento", copia tutta la riga che inizia con https e incollala qui.</p><div><label class="t" for="cd">Codice di collegamento</label><input class="c" id="cd" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button class="go" id="cg">Collega</button></div>';
   $('cg').onclick=function(){
-    var m=$('cd').value.trim().match(/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)#([0-9a-f]{64})$/)||(LOC&&$('cd').value.trim().match(/^(http:\/\/localhost:\d+\/exec)#([0-9a-f]{64})$/));
+    var m=daEmail($('cd').value);
     if(!m)return msg('Il codice non è completo. Copia tutta la riga dell\'email.',true);
     scrivi('codice',{u:m[1],k:m[2]});disegna();aggiorna(true)};
 }
@@ -610,13 +628,13 @@ function listaC(){
 function v7(r){return [r[0],r[1],r[2],r[3],r[4],r[5],r[7]]}
 function movimento(r){
   var giro=r[8].length===4&&r[5]===0,uno=r[8].length===2,tit=r[2]==='Risparmi'&&/^(acquisto|vendita) /i.test(r[4]),nomi=[];for(var i=0;i<r[8].length;i+=2)nomi.push(conto(D.conti[r[8][i]]));
-  var leg=D.scadenze.some(function(s){return stessa(s,v7(r))}),tutto=uno&&!leg&&r[2]!=='Risparmi',imp=giro?Math.abs(r[8][1]):Math.abs(r[5]),ct=uno?D.conti[r[8][0]]:'';
+  var leg=D.scadenze.some(function(s){return stessa(s,v7(r))}),gl=giro&&!leg&&!r[9],tutto=gl||(uno&&!leg&&r[2]!=='Risparmi'),imp=giro?Math.abs(r[8][1]):Math.abs(r[5]),k0=giro&&r[8][1]>0?2:0,ct=uno||giro?D.conti[r[8][k0]]:'',cv=giro?D.conti[r[8][2-k0]]:'';
   if(tit)return apri(titolo(r[4])+'<div class="pila"><div class="sub">'+it(r[0])+' · '+eur(imp)+'</div><div>È un acquisto o una vendita di titoli: è collegato alla tabella dei titoli. Se è l\'ultima operazione, annullala dalla pagina Titoli; altrimenti correggi dal file.</div><button class="alt" data-x>Chiudi</button></div>');
   var cp=function(id,l,h){return '<div><label class="t" for="'+id+'">'+l+'</label>'+h+'</div>'},st={t:r[2]};
-  var tipi=voci(function(x,o){if(x[2]!=='Risparmi'&&x[2]!=='(vuota)'&&(x[5]>0)===(r[5]>0))o[x[2]]=(o[x[2]]||0)+1}),spe=function(){return voci(function(x,o){if(x[2]===st.t&&(x[5]>0)===(r[5]>0))o[x[3]]=(o[x[3]]||0)+1})};
+  var tipi=voci(function(x,o){if(x[2]!=='Risparmi'&&x[2]!=='(vuota)'&&(x[5]>0)===(r[5]>0))o[x[2]]=(o[x[2]]||0)+1}),spe=function(){var L=voci(function(x,o){if(x[2]===st.t&&(x[5]>0)===(r[5]>0))o[x[3]]=(o[x[3]]||0)+1});return giro?speG(st.t,L):L},tcm=function(id,v){return '<select class="c" id="'+id+'">'+visibili().concat(visibili().indexOf(v)<0?[v]:[]).map(function(c){return '<option value="'+esc(c)+'"'+(c===v?' selected':'')+'>'+esc(conto(c))+'</option>'}).join('')+'</select>'};if(giro)tipi.unshift('Risparmi');
   apri(titolo(r[4]||r[3])+'<div class="pila"><div class="sub">'+esc(giro?'Giroconto':r[2]+', '+r[3])+' · '+it(r[0])+' · '+esc(nomi.join(' e '))+'</div><div class="'+(tutto?'g2':'')+'">'+cp('mi','Importo in euro','<input class="c" id="mi" inputmode="decimal"'+(uno||giro?'':' disabled')+' value="'+fmt(imp)+'">')+
   (tutto?cp('md','Data','<input class="c" id="md" type="date" value="'+r[0]+'">'):'')+'</div>'+
-  (tutto?cp('mc','Conto','<select class="c" id="mc">'+visibili().concat(visibili().indexOf(ct)<0?[ct]:[]).map(function(c){return '<option value="'+esc(c)+'"'+(c===ct?' selected':'')+'>'+esc(conto(c))+'</option>'}).join('')+'</select>')+'<div class="g2">'+cp('mt','Tipologia','<select class="c" id="mt">'+opz(tipi,r[2])+'</select>')+cp('mz','Specifica','<select class="c" id="mz">'+opz(spe(),r[3])+'</select>')+'</div>':'')+
+  (tutto?(giro?'<div class="g2">'+cp('mc','Dal conto',tcm('mc',ct))+cp('mv','Al conto',tcm('mv',cv))+'</div>':cp('mc','Conto',tcm('mc',ct)))+'<div class="g2">'+cp('mt','Tipologia','<select class="c" id="mt">'+opz(tipi,r[2])+'</select>')+cp('mz','Specifica','<select class="c" id="mz">'+opz(spe(),r[3])+'</select>')+'</div>':'')+
   cp('mn','Nota','<input class="c" id="mn" maxlength="120" value="'+esc(r[4])+'">')+(leg?'<div class="sub">È collegata a una scadenza: la modifica vale anche lì.</div><button class="alt" id="mleg">Cambia anche conto, data e tipologia</button>':'')+
   '<button class="go" id="ms">Salva le modifiche</button><button class="alt neg" id="me">Elimina</button></div>');
   var fine=function(){chiudi();disegna(true)};
@@ -625,8 +643,9 @@ function movimento(r){
   $('ms').onclick=function(){
     var c=uno||giro?cent($('mi').value):imp,n=$('mn').value.trim(),f=D.fogli[r[6]];if(!c)return msg('Importo non valido.',true);
     if(tutto&&!$('md').value)return msg('Manca la data.',true);
-    var altro=tutto&&($('md').value!==r[0]||$('mc').value!==ct||$('mt').value!==r[2]||$('mz').value!==r[3]);
-    (altro?accoda('sostituisciMovimento',{foglio:f,voce:v7(r),nuovo:{tipo:r[5]>0?'entrata':'spesa',data:$('md').value,cent:c,conto:$('mc').value,tip:$('mt').value,spec:$('mz').value,nota:n,pagata:!!r[1]}},'Modificata')
+    if(tutto&&giro&&$('mc').value===$('mv').value)return msg('Scegli due conti diversi.',true);
+    var altro=tutto&&((giro&&$('mv').value!==cv)||$('md').value!==r[0]||$('mc').value!==ct||$('mt').value!==r[2]||$('mz').value!==r[3]);
+    (altro?accoda('sostituisciMovimento',{foglio:f,voce:v7(r),nuovo:{tipo:giro?'giroconto':r[5]>0?'entrata':'spesa',verso:giro?$('mv').value:'',data:$('md').value,cent:c,conto:$('mc').value,tip:$('mt').value,spec:$('mz').value,nota:n,pagata:!!r[1]}},'Modificata')
     :accoda('modificaMovimento',{foglio:f,voce:v7(r),cent:Math.abs(r[5])?c:0,giro:giro&&c!==imp?c:0,nota:n},'Modificata')).then(fine,function(){});
   };
   conferma($('me'),function(){accoda('eliminaMovimento',{foglio:D.fogli[r[6]],voce:v7(r)},'Eliminata').then(fine,function(){})});
@@ -782,19 +801,19 @@ function dettaglio(s){
   var cp=function(id,l,h){return '<div><label class="t" for="'+id+'">'+l+'</label>'+h+'</div>'},
   sel=function(id,v){var L=visibili();if(v&&L.indexOf(v)<0)L=[v].concat(L);return '<select class="c" id="'+id+'"'+(multi?' disabled':'')+'>'+(v?'':'<option value="">Non indicato</option>')+L.map(function(c){return '<option value="'+esc(c)+'"'+(c===v?' selected':'')+'>'+esc(conto(c))+'</option>'}).join('')+'</select>'};
   var dis=function(){
-    var g=st.tipo==='giroconto',en=st.tipo==='entrata',ris=st.tip.toLowerCase()==='risparmi',tipi=voci(function(x,o){if(x[2]!=='Risparmi'&&x[2]!=='(vuota)'&&(en?x[5]>0:x[5]<0))o[x[2]]=(o[x[2]]||0)+1}),spe=voci(function(x,o){if(x[2]===st.tip&&(en?x[5]>0:x[5]<0))o[x[3]]=(o[x[3]]||0)+1});
+    var g=st.tipo==='giroconto',en=st.tipo==='entrata',tipi=voci(function(x,o){if(x[2]!=='Risparmi'&&x[2]!=='(vuota)'&&(en?x[5]>0:x[5]<0))o[x[2]]=(o[x[2]]||0)+1}),spe=voci(function(x,o){if(x[2]===st.tip&&(en?x[5]>0:x[5]<0))o[x[3]]=(o[x[3]]||0)+1});if(g){tipi.unshift('Risparmi');spe=speG(st.tip,spe)}
     apri(titolo(nomeS(s))+'<div class="pila">'+(P?'<div class="sub">PAC, dal conto '+esc(conto(st.conto))+(fatta?' · registrata':'')+'. Si possono cambiare importo e data; per il resto eliminalo e inseriscilo di nuovo.</div>':
       '<div class="seg" style="margin:0" aria-label="Tipo">'+[['spesa','Da pagare'],['entrata','Da incassare'],['giroconto','Giroconto']].map(function(x){return '<button data-ti="'+x[0]+'" aria-pressed="'+(x[0]===st.tipo)+'"'+(multi?' disabled':'')+'>'+x[1]+'</button>'}).join('')+'</div>')+
     '<div class="g2">'+cp('di','Importo in euro','<input class="c" id="di" inputmode="decimal"'+(multi||(P&&fatta)?' disabled':'')+' value="'+esc(st.imp)+'">')+cp('dd','Data','<input class="c" id="dd" type="date"'+(fatta||P?' min="'+m+'-01" max="'+giorno(mesi(m+'-01',1),-1)+'"':'')+(P&&fatta?' disabled':'')+' value="'+st.data+'">')+'</div>'+
     (P?'':(g?'<div class="g2">'+cp('dc','Dal conto',sel('dc',st.conto))+cp('dv','Al conto',sel('dv',st.verso))+'</div>':cp('dc','Conto',sel('dc',st.conto)))+
-      (g&&ris?'':'<div class="g2">'+cp('dt','Tipologia','<select class="c" id="dt">'+opz(tipi,st.tip,1)+'</select>'+(st.tip==='*'?'<input class="c" id="dtx" style="margin-top:6px" aria-label="Nuova tipologia" placeholder="Scrivila" maxlength="60" value="'+esc(st.tx)+'">':''))+cp('dz2','Specifica','<select class="c" id="dz2">'+opz(spe,st.spec,1)+'</select>'+(st.spec==='*'?'<input class="c" id="dsx" style="margin-top:6px" aria-label="Nuova specifica" placeholder="Scrivila" maxlength="60" value="'+esc(st.sx)+'">':''))+'</div>')+
+      ('<div class="g2">'+cp('dt','Tipologia','<select class="c" id="dt">'+opz(tipi,st.tip,1)+'</select>'+(st.tip==='*'?'<input class="c" id="dtx" style="margin-top:6px" aria-label="Nuova tipologia" placeholder="Scrivila" maxlength="60" value="'+esc(st.tx)+'">':''))+cp('dz2','Specifica','<select class="c" id="dz2">'+opz(spe,st.spec,1)+'</select>'+(st.spec==='*'?'<input class="c" id="dsx" style="margin-top:6px" aria-label="Nuova specifica" placeholder="Scrivila" maxlength="60" value="'+esc(st.sx)+'">':''))+'</div>')+
       cp('do','Nota','<input class="c" id="do" maxlength="100" value="'+esc(st.nota)+'">'+(rata?'<div class="sub">'+grande(rata.toLowerCase())+': il numero resta.</div>':'')))+
     (multi?'<div class="sub">Usa più conti: importo e conti si cambiano dal file.</div>':'')+
     (fatta||!s[5]?'':'<label class="r sw"><span>Notifica il giorno prima e il giorno stesso</span><input type="checkbox" role="switch" id="dn"'+(s[7]?' checked':'')+'></label>')+
     (P&&fatta?'':'<button class="go" id="ds">Salva le modifiche</button><button class="alt neg" id="de">Elimina'+(rip?' solo questa':'')+'</button>'+(rip?'<button class="alt neg" id="dz">Elimina questa e le successive</button>':''))+'</div>');
     var su=function(id,c,ev,d){var x=$(id);if(x)x.addEventListener(ev||'input',function(){st[c]=x.value;if(d)dis()})};
     su('di','imp');su('dd','data','change');su('dc','conto','change');su('dv','verso','change');su('do','nota');su('dtx','tx');su('dsx','sx');su('dz2','spec','change',1);
-    if($('dt'))$('dt').onchange=function(){st.tip=this.value;st.spec=st.tip==='*'?'*':voci(function(x,o){if(x[2]===st.tip&&(en?x[5]>0:x[5]<0))o[x[3]]=(o[x[3]]||0)+1})[0]||'*';dis()};
+    if($('dt'))$('dt').onchange=function(){st.tip=this.value;st.spec=st.tip==='*'?'*':st.tip==='Risparmi'?'Ricarica Plafond':voci(function(x,o){if(x[2]===st.tip&&(en?x[5]>0:x[5]<0))o[x[3]]=(o[x[3]]||0)+1})[0]||'*';dis()};
     [].forEach.call($('dl').querySelectorAll('[data-ti]'),function(b){b.onclick=function(){var t=b.dataset.ti;if(t===st.tipo)return;st.tipo=t;
       if(t==='giroconto'){st.tip=z0.tipo===t?z0.tip:'Risparmi';st.spec=z0.tipo===t?z0.spec:'Ricarica Plafond';if(!st.verso)st.verso=visibili().filter(function(c){return c!==st.conto})[0]||''}
       else if(st.tip==='Risparmi'){st.tip=z0.tip!=='Risparmi'?z0.tip:'*';st.spec=z0.tip!=='Risparmi'?z0.spec:'*'}dis()}});
@@ -901,7 +920,7 @@ function contoB(s,fine){
 }
 
 /* ---- inserimento ---- */
-function nuovo(tipo){var u=leggi('ultimi')||{};return {tipo:tipo,imp:'',conto:tipo==='spesa'?esiste(u.conto,'Conto Revolute','Revolut'):esiste('Conto Fineco','Fineco'),verso:esiste('Conto Revolute','Revolut',visibili()[1]),tip:tipo==='entrata'?'Stipendio':tipo==='spesa'?u.tip||'':'',spec:tipo==='spesa'?u.spec||'':'',nota:'',data:tipo==='scadenza'?giorno(oggi(),1):oggi(),modo:'mai',che:'spesa',tit:'',ogni:1,rate:'2',fine:'',notifica:true}}
+function nuovo(tipo){var u=leggi('ultimi')||{};return {tipo:tipo,imp:'',conto:tipo==='spesa'?esiste(u.conto,'Conto Revolute','Revolut'):esiste('Conto Fineco','Fineco'),verso:esiste('Conto Revolute','Revolut',visibili()[1]),tip:tipo==='giroconto'?'Risparmi':tipo==='entrata'?'Stipendio':tipo==='spesa'?u.tip||'':'',spec:tipo==='giroconto'?'Ricarica Plafond':tipo==='spesa'?u.spec||'':'',nota:'',data:tipo==='scadenza'?giorno(oggi(),1):oggi(),modo:'mai',che:'spesa',tit:'',ogni:1,rate:'2',fine:'',notifica:true}}
 function voci(f){var o={},da=mesi(D.oggi,-12);D.movimenti.forEach(function(r){if(r[0]>=da)f(r,o)});return Object.keys(o).sort(function(a,b){return o[b]-o[a]})}
 function opz(L,s,altro){return (s&&L.indexOf(s)<0&&s!=='*'?[s]:[]).concat(L).map(function(x){return '<option'+(x===s?' selected':'')+'>'+esc(x)+'</option>'}).join('')+(altro?'<option value="*"'+(s==='*'?' selected':'')+'>Altra…</option>':'')}
 function conta(i,f,k){if(!f||f<i)return 1;var n=1;while(n<120&&mesi(i,n*k)<=f)n++;return n}
@@ -909,49 +928,53 @@ function conta(i,f,k){if(!f||f<i)return 1;var n=1;while(n<120&&mesi(i,n*k)<=f)n+
 function strumenti(){var L=[],q=D.saldi.filter(function(s){return s[0].toLowerCase()==='scalable'})[0];
   if(D.titoli&&q)D.titoli.voci.forEach(function(v){L.push({k:'|'+v[1],n:v[1],d:'',c:D.titoli.conto||q[0],g:'Conto Titoli'})});
   D.depositi.forEach(function(x){x.voci.forEach(function(v){L.push({k:x.nome+'|'+v[1],n:v[1],d:x.nome,c:x.conto,g:x.nome})})});return L}
+/* specifiche di un giroconto: anche quelle gia usate per altri giroconti */
+function fatti(b){for(var k=0,d;(d=mesi(b.data,k*b.ogni))<=oggi()&&(b.modo!=='fino'||k<b.rate)&&k<120;k++)D.scadenze.filter(function(s){return s[0]===d&&!s[1]&&s[5]===-b.cent&&chiaveV(s)===chiaveV(['',0,b.tip,b.spec,b.nota])}).slice(0,1).forEach(function(s){accoda('paga',{voce:s.slice(0,7),pagata:true,giro:true},'Giroconti salvati').catch(function(){})})}
+function speG(t,L){var L2=L.slice();if(t==='Risparmi')L2.unshift('Ricarica Plafond');D.altre.forEach(function(r){if(r[2]===t&&r[3]&&r[5]===0&&L2.indexOf(r[3])<0)L2.push(r[3])});return L2.filter(function(x,i){return L2.indexOf(x)===i})}
 function aggiungi(){
   if(!N)N=nuovo('spesa');
-  var n=N,sc=n.tipo==='scadenza',gi=n.tipo==='giroconto'||(sc&&n.che==='giroconto'),en=n.tipo==='entrata'||(sc&&n.che==='entrata'),pc=sc&&n.che==='pac',st=strumenti();
+  var n=N,gs=n.tipo==='giroconto',sc=n.tipo==='scadenza',rp=sc||gs,futuro=function(){return sc||(gs&&(n.modo!=='mai'||n.data>oggi()))},gi=n.tipo==='giroconto'||(sc&&n.che==='giroconto'),en=n.tipo==='entrata'||(sc&&n.che==='entrata'),pc=sc&&n.che==='pac',st=strumenti();
   if(pc&&!st.some(function(x){return x.k===n.tit}))n.tit=st.length?st[0].k:'';var su0=st.filter(function(x){return x.k===n.tit})[0];
-  var tipi=voci(function(r,o){if(r[2]!=='Risparmi'&&r[2]!=='(vuota)'&&(en?r[5]>0:r[5]<0))o[r[2]]=(o[r[2]]||0)+1});if(n.tip!=='*'&&!n.tip)n.tip=tipi[0]||'*';
-  var spe=voci(function(r,o){if(r[2]===n.tip&&(en?r[5]>0:r[5]<0))o[r[3]]=(o[r[3]]||0)+1});if(n.spec!=='*'&&spe.indexOf(n.spec)<0)n.spec=spe[0]||'*';
+  var tipi=voci(function(r,o){if(r[2]!=='Risparmi'&&r[2]!=='(vuota)'&&(en?r[5]>0:r[5]<0))o[r[2]]=(o[r[2]]||0)+1});if(gi)tipi.unshift('Risparmi');if(n.tip!=='*'&&!n.tip)n.tip=tipi[0]||'*';
+  var spe=voci(function(r,o){if(r[2]===n.tip&&(en?r[5]>0:r[5]<0))o[r[3]]=(o[r[3]]||0)+1});if(gi)spe=speG(n.tip,spe);if(n.spec!=='*'&&spe.indexOf(n.spec)<0)n.spec=spe[0]||'*';
   var no=voci(function(r,o){if(r[2]===n.tip&&r[3]===n.spec&&senzaRata(r[4])){var z=senzaRata(r[4]);o[z]=(o[z]||0)+1}}).slice(0,30);
   var co=visibili(),uso=co;['conto','verso'].forEach(function(k){if(co.indexOf(n[k])<0)n[k]=co[0]||''});
   var tc=function(id,s){return '<select class="c" id="'+id+'">'+co.map(function(c){return '<option value="'+esc(c)+'"'+(c===s?' selected':'')+'>'+esc(conto(c))+'</option>'}).join('')+'</select>'};
   var cp=function(id,l,h){return '<div><label class="t" for="'+id+'">'+l+'</label>'+h+'</div>'};
+  var tsp='<div class="g2">'+cp('ti','Tipologia','<select class="c" id="ti">'+opz(tipi,n.tip,1)+'</select>'+(n.tip==='*'?'<input class="c" id="tx" style="margin-top:6px" aria-label="Nuova tipologia" placeholder="Scrivila" maxlength="60" value="'+esc(n.tx||'')+'">':''))+cp('sp','Specifica','<select class="c" id="sp">'+opz(spe,n.spec,1)+'</select>'+(n.spec==='*'?'<input class="c" id="sx" style="margin-top:6px" aria-label="Nuova specifica" placeholder="Scrivila" maxlength="60" value="'+esc(n.sx||'')+'">':''))+'</div>';
   $('p').innerHTML='<div class="testa r"><h1>Aggiungi</h1></div><div class="seg">'+['spesa','entrata','giroconto','scadenza'].map(function(t){return '<button data-tipo="'+t+'" aria-pressed="'+(t===n.tipo)+'">'+grande(t)+'</button>'}).join('')+'</div><form id="fm" autocomplete="off">'+(sc?'<div class="g2" role="group" aria-label="Tipo di scadenza">'+[['spesa','Da pagare'],['entrata','Da incassare'],['giroconto','Giroconto'],['pac','PAC']].map(function(x){return '<button type="button" class="chip" data-che="'+x[0]+'" aria-pressed="'+(x[0]===n.che)+'">'+x[1]+'</button>'}).join('')+'</div>':'')+
-  '<div class="card r" style="margin:0;padding:8px 16px"><label for="im" style="font-weight:600;font-size:15px">'+(sc?(n.modo==='mai'?'Importo previsto':'Importo di ogni rata'):'Importo')+'</label><span class="imp '+(en?'pos':gi||pc?'':'neg')+'">'+(en?'+':gi||pc?'':'\u2212')+'<input id="im" inputmode="decimal" placeholder="0,00" value="'+esc(n.imp)+'">€</span></div>'+
-  (pc?(st.length?cp('tt','Strumento','<select class="c" id="tt">'+st.reduce(function(o,x){if(o.indexOf(x.g)<0)o.push(x.g);return o},[]).map(function(g){return '<optgroup label="'+esc(g)+'">'+st.filter(function(x){return x.g===g}).map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===n.tit?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select><div class="sub" style="margin-top:4px">I soldi escono da '+esc(conto(su0.c))+', il conto collegato.</div>'):'<div class="avv" style="margin:0">Non hai ancora strumenti: comprane uno dal Conto Titoli.</div>'):gi?'<div class="g2">'+cp('co','Dal conto',tc('co',n.conto))+cp('ve','Al conto',tc('ve',n.verso))+'</div>':
+  '<div class="card r" style="margin:0;padding:8px 16px"><label for="im" style="font-weight:600;font-size:15px">'+(rp&&n.modo!=='mai'?'Importo di ogni rata':sc?'Importo previsto':'Importo')+'</label><span class="imp '+(en?'pos':gi||pc?'':'neg')+'">'+(en?'+':gi||pc?'':'\u2212')+'<input id="im" inputmode="decimal" placeholder="0,00" value="'+esc(n.imp)+'">€</span></div>'+
+  (pc?(st.length?cp('tt','Strumento','<select class="c" id="tt">'+st.reduce(function(o,x){if(o.indexOf(x.g)<0)o.push(x.g);return o},[]).map(function(g){return '<optgroup label="'+esc(g)+'">'+st.filter(function(x){return x.g===g}).map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===n.tit?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select><div class="sub" style="margin-top:4px">I soldi escono da '+esc(conto(su0.c))+', il conto collegato.</div>'):'<div class="avv" style="margin:0">Non hai ancora strumenti: comprane uno dal Conto Titoli.</div>'):gi?'<div class="g2">'+cp('co','Dal conto',tc('co',n.conto))+cp('ve','Al conto',tc('ve',n.verso))+'</div>'+tsp:
    (sc?'':'<div role="group" aria-label="Conto"><span class="t">Conto</span><div class="g3">'+uso.map(function(c){return '<button type="button" class="chip" data-conto="'+esc(c)+'" aria-pressed="'+(c===n.conto)+'">'+esc(conto(c))+'</button>'}).join('')+'</div></div>')+
-   '<div class="g2">'+cp('ti','Tipologia','<select class="c" id="ti">'+opz(tipi,n.tip,1)+'</select>'+(n.tip==='*'?'<input class="c" id="tx" style="margin-top:6px" aria-label="Nuova tipologia" placeholder="Scrivila" maxlength="60" value="'+esc(n.tx||'')+'">':''))+cp('sp','Specifica','<select class="c" id="sp">'+opz(spe,n.spec,1)+'</select>'+(n.spec==='*'?'<input class="c" id="sx" style="margin-top:6px" aria-label="Nuova specifica" placeholder="Scrivila" maxlength="60" value="'+esc(n.sx||'')+'">':''))+'</div>')+
+   tsp)+
   (pc?'':'<div class="'+(sc&&!gi?'g2':'')+'">'+cp('nt','Nota','<input class="c" id="nt" list="nl" maxlength="120" value="'+esc(n.nota)+'"><datalist id="nl">'+no.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>')+(sc&&!gi?cp('co','Conto',tc('co',n.conto)):'')+'</div>')+
-  '<div class="'+(sc?'g2':'')+'">'+cp('da',sc?(n.modo==='mai'?'Scade il':'Prima rata'):'Data','<input class="c" id="da" type="date" value="'+n.data+'">')+(sc&&n.modo!=='mai'?cp('og','Ogni','<select class="c" id="og">'+[1,2,3,6,12].map(function(k){return '<option value="'+k+'"'+(k===n.ogni?' selected':'')+'>'+(k===1?'mese':k+' mesi')+'</option>'}).join('')+'</select>'):'')+'</div>'+
-  (sc?'<div role="group" aria-label="Si ripete"><span class="t">Si ripete</span><div class="g3">'+[['mai','Mai'],['sempre','Sempre'],['fino','Fino a…']].map(function(x){return '<button type="button" class="chip" data-modo="'+x[0]+'" aria-pressed="'+(x[0]===n.modo)+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
+  '<div class="'+(rp?'g2':'')+'">'+cp('da',rp&&n.modo!=='mai'?'Prima rata':sc?'Scade il':'Data','<input class="c" id="da" type="date" value="'+n.data+'">')+(rp&&n.modo!=='mai'?cp('og','Ogni','<select class="c" id="og">'+[1,2,3,6,12].map(function(k){return '<option value="'+k+'"'+(k===n.ogni?' selected':'')+'>'+(k===1?'mese':k+' mesi')+'</option>'}).join('')+'</select>'):'')+'</div>'+
+  (rp?'<div role="group" aria-label="Si ripete"><span class="t">Si ripete</span><div class="g3">'+[['mai','Mai'],['sempre','Sempre'],['fino','Fino a…']].map(function(x){return '<button type="button" class="chip" data-modo="'+x[0]+'" aria-pressed="'+(x[0]===n.modo)+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
    (n.modo==='fino'?'<div class="g2">'+cp('ra','Numero di rate','<input class="c" id="ra" inputmode="numeric" value="'+esc(n.rate)+'">')+cp('fi','Fino al','<input class="c" id="fi" type="date" value="'+n.fine+'">')+'</div>':'')+'<div class="box" id="ri" aria-live="polite"></div>'+
-   '<label class="r sw card" style="margin:0;padding:4px 14px"><span><b>Notifica</b><br><span class="sub">Il giorno prima e il giorno stesso</span></span><input type="checkbox" role="switch" id="no"'+(n.notifica?' checked':'')+'></label>':'')+
+   (futuro()?'<label class="r sw card" style="margin:0;padding:4px 14px"><span><b>Notifica</b><br><span class="sub">Il giorno prima e il giorno stesso</span></span><input type="checkbox" role="switch" id="no"'+(n.notifica?' checked':'')+'></label>':''):'')+
   '<button class="go" id="sa">Salva '+n.tipo+'</button></form>';
-  var rias=function(){if(!sc)return;var c=cent(n.imp),r=+n.rate,k=n.ogni===1?'ogni mese':'ogni '+n.ogni+' mesi',ok=c&&n.data&&(n.modo!=='fino'||(r>=1&&r<=120&&r===Math.round(r)));
-    $('ri').textContent=!ok?(r>120&&n.modo==='fino'?'Al massimo 120 rate.':'Scrivi importo'+(n.modo==='fino'?', data e numero di rate.':' e data.')):n.modo==='mai'?'Una sola scadenza da '+eur(c)+' il '+it(n.data)+'.':n.modo==='sempre'?eur(c)+' '+k+' dal '+it(n.data)+', senza una fine.':r+(r===1?' rata':' rate')+' da '+eur(c)+', '+k+'. Ultima il '+it(mesi(n.data,(r-1)*n.ogni))+', in tutto '+eur(c*r)+'.';if(ok&&pc)$('ri').textContent+=' La mattina di quel giorno Furio aggiunge l\'importo allo strumento e lo toglie dal conto.';
-    $('sa').textContent=n.modo==='fino'&&r>1&&ok?'Salva '+r+' scadenze':'Salva scadenza'};
+  var rias=function(){if(!rp)return;var c=cent(n.imp),r=+n.rate,k=n.ogni===1?'ogni mese':'ogni '+n.ogni+' mesi',ok=c&&n.data&&(n.modo!=='fino'||(r>=1&&r<=120&&r===Math.round(r)));
+    $('ri').textContent=!ok?(r>120&&n.modo==='fino'?'Al massimo 120 rate.':'Scrivi importo'+(n.modo==='fino'?', data e numero di rate.':' e data.')):n.modo==='mai'?(futuro()?'Una sola scadenza da ':'Un solo giroconto da ')+eur(c)+' il '+it(n.data)+'.':n.modo==='sempre'?eur(c)+' '+k+' dal '+it(n.data)+', senza una fine.':r+(r===1?' rata':' rate')+' da '+eur(c)+', '+k+'. Ultima il '+it(mesi(n.data,(r-1)*n.ogni))+', in tutto '+eur(c*r)+'.';if(ok&&gs&&n.modo!=='mai'&&n.data<=oggi())$('ri').textContent+=' Quelle fino a oggi risultano già fatte.';if(ok&&pc)$('ri').textContent+=' La mattina di quel giorno Furio aggiunge l\'importo allo strumento e lo toglie dal conto.';
+    $('sa').textContent=n.modo==='fino'&&r>1&&ok?'Salva '+r+(gs?' giroconti':' scadenze'):'Salva '+n.tipo};
   var fine=function(){var r=+n.rate;if(n.modo==='fino'&&n.data&&r>=1&&r<=120){n.fine=mesi(n.data,(Math.round(r)-1)*n.ogni);if($('fi'))$('fi').value=n.fine}};
   fine();rias();
   var su=function(id,f,ev){var x=$(id);if(x)x.addEventListener(ev||'input',function(){f(x);rias()})};
   su('im',function(x){n.imp=x.value});su('nt',function(x){n.nota=x.value});su('tx',function(x){n.tx=x.value});su('sx',function(x){n.sx=x.value});
-  su('tt',function(x){n.tit=x.value;aggiungi()},'change');su('co',function(x){n.conto=x.value},'change');su('ve',function(x){n.verso=x.value},'change');su('da',function(x){n.data=x.value;fine()},'change');
+  su('tt',function(x){n.tit=x.value;aggiungi()},'change');su('co',function(x){n.conto=x.value},'change');su('ve',function(x){n.verso=x.value},'change');su('da',function(x){n.data=x.value;fine();if(gs&&n.data)aggiungi()},'change');
   su('og',function(x){n.ogni=+x.value;fine()},'change');su('ra',function(x){n.rate=x.value.replace(/\D/g,'');fine()});
   su('fi',function(x){n.fine=x.value;if(n.data){n.rate=String(conta(n.data,x.value,n.ogni));$('ra').value=n.rate}},'change');su('no',function(x){n.notifica=x.checked},'change');
   su('ti',function(x){n.tip=x.value;n.spec='';aggiungi()},'change');su('sp',function(x){n.spec=x.value;aggiungi()},'change');
   $('p').onclick=function(e){if(V!=='aggiungi')return;var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-    if(d.tipo){var i=n.imp,o=n.nota;N=nuovo(d.tipo);N.imp=i;N.nota=o;aggiungi()}else if(d.che){n.che=d.che;n.tip=n.che==='entrata'?'Stipendio':'';n.spec='';aggiungi()}else if(d.conto){n.conto=d.conto;aggiungi()}else if(d.modo){n.modo=d.modo;aggiungi()}};
+    if(d.tipo){var i=n.imp,o=n.nota;N=nuovo(d.tipo);N.imp=i;N.nota=o;aggiungi()}else if(d.che){n.che=d.che;n.tip=n.che==='entrata'?'Stipendio':n.che==='giroconto'?'Risparmi':'';n.spec='';aggiungi()}else if(d.conto){n.conto=d.conto;aggiungi()}else if(d.modo){n.modo=d.modo;aggiungi()}};
   $('fm').onsubmit=function(e){e.preventDefault();
     var c=cent(n.imp),t=n.tip==='*'?(n.tx||'').trim():n.tip,s=n.spec==='*'?(n.sx||'').trim():n.spec;
     if(!c)return msg('Scrivi un importo, per esempio 12,50.',true);if(!n.data)return msg('Manca la data.',true);
-    if(pc&&!su0)return msg('Scegli uno strumento.',true);if(!gi&&!pc&&(!t||!s))return msg('Scegli o scrivi tipologia e specifica.',true);if(gi&&n.conto===n.verso)return msg('Scegli due conti diversi.',true);
+    if(pc&&!su0)return msg('Scegli uno strumento.',true);if(!pc&&(!t||!s))return msg('Scegli o scrivi tipologia e specifica.',true);if(gi&&n.conto===n.verso)return msg('Scegli due conti diversi.',true);
     var b={cent:c,data:n.data,conto:n.conto,tip:t,spec:s,nota:n.nota.trim()};
-    if(sc){if(n.modo==='fino'&&!(+n.rate>=1&&+n.rate<=120))return msg('Le rate devono essere tra 1 e 120.',true);
-      if(gi)Object.assign(b,{verso:n.verso,nota:b.nota||n.verso});if(pc)Object.assign(b,{conto:su0.c,deposito:su0.d,titolo:su0.n,nota:'Acquisto '+su0.n+' - PAC'+(su0.d?' '+su0.d:'')});if(gi||pc){b.tip='Risparmi';b.spec='Ricarica Plafond'}
-      Object.assign(b,{tipo:n.che,modo:n.modo,ogni:n.ogni,rate:+n.rate,notifica:n.notifica});
-      accoda('scadenza',b,function(r){return (r.scadenzario===1?'Scadenza salvata':r.scadenzario+' scadenze salvate')+(r.giaPresenti?', '+r.giaPresenti+' erano già presenti':'')+(r.inAttesa?'. '+r.inAttesa+' andranno nei fogli mensili quando li creerai':'')}).then(function(){soloU(en?'e':'u');N=null;vai('scadenze')},function(){})}
+    if(futuro()){if(n.modo==='fino'&&!(+n.rate>=1&&+n.rate<=120))return msg('Le rate devono essere tra 1 e 120.',true);
+      if(gi)Object.assign(b,{verso:n.verso,nota:b.nota||n.verso});if(pc)Object.assign(b,{conto:su0.c,deposito:su0.d,titolo:su0.n,nota:'Acquisto '+su0.n+' - PAC'+(su0.d?' '+su0.d:'')});if(gi)b.libero=true;if(pc){b.tip='Risparmi';b.spec='Ricarica Plafond'}
+      Object.assign(b,{tipo:gs?'giroconto':n.che,modo:n.modo,ogni:n.ogni,rate:+n.rate,notifica:n.notifica});
+      accoda('scadenza',b,function(r){return (r.scadenzario===1?'Scadenza salvata':r.scadenzario+' scadenze salvate')+(r.giaPresenti?', '+r.giaPresenti+' erano già presenti':'')+(r.inAttesa?'. '+r.inAttesa+' andranno nei fogli mensili quando li creerai':'')}).then(function(){if(gs)fatti(b);soloU(en?'e':'u');N=null;vai('scadenze')},function(){})}
     else{Object.assign(b,{tipo:n.tipo,verso:n.verso,pagata:n.data<=oggi()});
       accoda('movimento',b,function(r){return grande(n.tipo)+' salvat'+(gi?'o':'a')+' nel foglio '+r.foglio}).then(function(){if(n.tipo==='spesa')scrivi('ultimi',{conto:n.conto,tip:t,spec:s});N=null;vai('home')},function(){})}};
 }
@@ -975,7 +998,8 @@ function attiva(){
 }
 function impostazioni(){
   var on=supporta()&&Notification.permission==='granted'&&leggi('notifiche'),t=on?'Attive su questo telefono.':!supporta()?'Non disponibili qui. Su iPhone apri Furio dall\'icona nella schermata Home.':Notification.permission==='denied'?'Bloccate. Apri Impostazioni del telefono, Notifiche, Furio e consentile.':'Non ancora attive.';
-  apri(titolo('Impostazioni')+'<div class="pila"><div class="card pila" style="margin:0"><h2>Notifiche</h2><div>'+t+'</div>'+(on?'<button class="alt" id="ip">Invia una notifica di prova</button>':supporta()&&Notification.permission!=='denied'?'<button class="go" id="ia">Attiva le notifiche</button>':'')+'<div class="sub">Arrivano tra le 9 e le 10, il giorno prima e il giorno della scadenza. Per i bonifici anche 5 giorni prima, con l\'importo. Per spegnerne una sola, tocca la sua campanella in Scadenze.</div></div><div class="card pila" style="margin:0"><h2>File Google</h2><div>'+(D.prova?'Copia di prova':'File vero')+', '+esc(quando()).toLowerCase()+'</div><button class="alt" id="ig">Aggiorna ora</button></div><div class="card pila" style="margin:0"><h2>Conti</h2><div>Cambia i nomi, aggiungi o togli un conto.</div><button class="alt" id="ic">Gestisci i conti</button></div><div class="card pila" style="margin:0"><h2>Previsione a 12 mesi</h2><div>Il prossimo foglio da creare è '+mese(mesePrev().mese)+'.</div><button class="alt" id="iv">Apri la bozza</button></div><div class="card pila" style="margin:0"><h2>Prezzi che Google non ha</h2><div>'+(Q&&Q.chiaveAV?'Collegati ad Alpha Vantage: prezzo di chiusura.':'Per ora MSCI China e oro. Con una chiave gratuita di Alpha Vantage, Furio prova a leggere la chiusura di Xetra.')+'</div><button class="alt" id="ik">'+(Q&&Q.chiaveAV?'Cambia o togli la chiave':'Inserisci la chiave')+'</button></div><button class="alt neg" id="is">Scollega questo telefono</button></div>');
+  apri(titolo('Impostazioni')+'<div class="pila"><div class="card pila" style="margin:0"><h2>Notifiche</h2><div>'+t+'</div>'+(on?'<button class="alt" id="ip">Invia una notifica di prova</button>':supporta()&&Notification.permission!=='denied'?'<button class="go" id="ia">Attiva le notifiche</button>':'')+'<div class="sub">Arrivano tra le 9 e le 10, il giorno prima e il giorno della scadenza. Per i bonifici anche 5 giorni prima, con l\'importo. Per spegnerne una sola, tocca la sua campanella in Scadenze.</div></div><div class="card pila" style="margin:0"><h2>File Google</h2><div>'+(D.prova?'Copia di prova':'File vero')+', '+esc(quando()).toLowerCase()+'</div><button class="alt" id="ig">Aggiorna ora</button></div><div class="card pila" style="margin:0"><h2>Conti</h2><div>Cambia i nomi, aggiungi o togli un conto.</div><button class="alt" id="ic">Gestisci i conti</button></div><div class="card pila" style="margin:0"><h2>Previsione a 12 mesi</h2><div>Il prossimo foglio da creare è '+mese(mesePrev().mese)+'.</div><button class="alt" id="iv">Apri la bozza</button></div><div class="card pila" style="margin:0"><h2>Prezzi che Google non ha</h2><div>'+(Q&&Q.chiaveAV?'Collegati ad Alpha Vantage: prezzo di chiusura.':'Per ora MSCI China e oro. Con una chiave gratuita di Alpha Vantage, Furio prova a leggere la chiusura di Xetra.')+'</div><button class="alt" id="ik">'+(Q&&Q.chiaveAV?'Cambia o togli la chiave':'Inserisci la chiave')+'</button></div><div class="card pila" style="margin:0"><h2>Collegamento</h2>'+(attesa()?'<div>'+attesa()+' modifiche da inviare al file.</div><button class="alt" id="iw">Vedi le modifiche in attesa</button>':'')+'<button class="alt" id="icc">Cambia codice di collegamento</button></div><button class="alt neg" id="is">Scollega questo telefono</button></div>');
+  $('icc').onclick=cambiaCodice;if($('iw'))$('iw').onclick=inAttesa;
   if($('ip'))$('ip').onclick=function(){chiama('prova').then(function(){msg('Inviata')},function(e){msg(e.message,true)})};
   if($('ia'))$('ia').onclick=attiva;$('ig').onclick=function(){chiudi();aggiorna(true)};$('ic').onclick=conti;$('iv').onclick=function(){chiudi();apriPrev()};$('ik').onclick=chiaveAV;
   $('is').onclick=function(){if(attesa())return msg('Ci sono modifiche non ancora inviate al file: attendi qualche secondo.',true);if(this.dataset.ok){['codice','dati','notifiche','coda','bozza'].forEach(function(k){localStorage.removeItem('furio_'+k)});if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});var f=function(){location.reload()};
