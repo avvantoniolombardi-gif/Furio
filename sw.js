@@ -1,5 +1,5 @@
 /* Furio: apertura veloce e notifiche */
-const CACHE = 'furio-11', FILE = ['./', 'index.html', 'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
+const CACHE = 'furio-12', FILE = ['./', 'index.html', 'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -12,6 +12,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data.json(); } catch (x) {}
+  if (typeof d.n === 'number' && self.navigator.setAppBadge) e.waitUntil((d.n ? self.navigator.setAppBadge(d.n) : self.navigator.clearAppBadge()).catch(() => {}));
   e.waitUntil(self.registration.showNotification(d.titolo || 'Furio', {
     body: d.testo || 'Apri Furio per vedere le scadenze.', tag: d.tag || 'furio', data: d.tag, icon: 'icona-192.png'
   }));

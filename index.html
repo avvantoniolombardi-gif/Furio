@@ -26,6 +26,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .blu{background:var(--acc);border-color:var(--acc);color:#fff;padding:16px 18px}.blu .sub{color:#d5e3f7}
 .big{font-size:36px;line-height:1.2;font-weight:700}
 .riga{min-height:42px;border-top:1px solid #e8ebf0}.riga b{font-weight:600}
+.gru{width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left;min-height:52px}.gli{padding:0 0 6px 14px}.gli .riga span{font-size:15px}.gli .riga span.sub{font-size:13px}
 .neg{color:var(--ko)}.pos{color:var(--ok)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 nav{position:fixed;left:0;right:0;bottom:0;height:var(--tab);background:#fff;border-top:1px solid var(--line);z-index:5}
@@ -63,16 +64,59 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:88dvh;margin:aut
 #msg[hidden]{display:none}#msg.er{background:#8f1a1a}
 .avv{background:var(--wab);color:var(--wa);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 @media(max-width:350px){.big{font-size:30px}.seg button{font-size:12px}}
+.pc,#p2{display:none}
+/* ---- computer: solo da 1024 pixel in su, il telefono non e' toccato ---- */
+@media(min-width:1024px){
+:root{--lat:216px;--tab:0px}
+body{font-size:15px}
+#m{max-width:none;margin:0 0 0 var(--lat);padding:26px 32px 40px;display:grid;grid-template-columns:minmax(0,1180px);justify-content:center;column-gap:28px;align-items:start}
+#m.due{grid-template-columns:minmax(330px,400px) minmax(0,752px)}
+#m.due #p2{display:block}#m.stretto{grid-template-columns:minmax(0,480px)}
+#m.due #p{position:sticky;top:26px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin;padding:2px}
+nav{top:0;bottom:0;right:auto;width:var(--lat);height:auto;border-top:0;border-right:1px solid var(--line);padding:24px 14px 18px;display:flex;flex-direction:column;gap:20px}
+nav[hidden]{display:none}
+nav .marca{display:block;font-size:26px;font-weight:700;color:var(--acc);padding:0 12px}
+nav div{display:flex;flex-direction:column;gap:4px;margin:0;max-width:none;flex:1}
+nav button{flex-direction:row;gap:12px;font-size:15px;padding:9px 12px;border-radius:10px;min-height:46px;width:100%}
+nav button svg{width:24px;height:24px}nav button:hover{background:#eef1f6}nav button[aria-current]{background:#e4ecf8}
+nav .piu{order:-1;background:var(--acc);color:#fff;margin-bottom:12px}nav .piu:hover,nav .piu[aria-current]{background:#183f78;color:#fff}
+nav .pc.piede{display:block;margin:0;padding:0 12px;font-size:13px;color:var(--sub)}nav button.pc{display:flex}
+#st,#im.ic,#p2 #ind{display:none}
+.testa{margin-bottom:14px}h1{font-size:26px}
+button:not(:disabled):hover{filter:brightness(.97)}
+.riga{min-height:46px}.sc{min-height:52px}
+#p .riga[aria-current]{background:#e4ecf8!important;box-shadow:-10px 0 0 #e4ecf8,10px 0 0 #e4ecf8}
+#p .riga[data-conto]:hover,#p .riga[data-dep]:hover{color:var(--acc)}
+.sc:hover{background:#f7f9fc}
+.colonne{display:grid;gap:28px;align-items:start}.colonne>*{min-width:0}
+.colonne.an{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.colonne.sd{grid-template-columns:340px minmax(0,1fr)}.colonne.pv{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.colonne.sd>.lato{position:sticky;top:26px}
+.an .bar{height:230px}.an .bar i{max-width:32px;width:32%}.an svg text{font-size:7.500px;stroke-width:2}.an svg[role=img] path{stroke-width:1.500}
+.voce:hover,.sv:hover{color:var(--acc)}
+.sd section,#p2 #ls section{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;margin-bottom:12px}
+.sd section h2.d,#p2 #ls section h2.d{padding-top:16px;margin:0;font-size:14px}.sd section .lista,#p2 #ls section .lista{margin:0}
+.sd .sc .txt,#p2 #ls .sc .txt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:center}
+.sd .sc>b,#p2 #ls .sc>b{min-width:92px;text-align:right}
+#p2 .riga{min-height:46px}
+dialog{margin:auto;border-radius:18px;max-height:90vh;box-shadow:0 18px 60px rgba(20,28,45,.3)}
+#msg{left:auto;right:32px;bottom:24px;max-width:460px}
+}
+@media(min-width:1024px) and (max-width:1279px){
+:root{--lat:184px}#m{padding:22px 22px 36px;column-gap:20px}.colonne{gap:20px}.colonne.sd{grid-template-columns:300px minmax(0,1fr)}
+#m.due{grid-template-columns:minmax(300px,340px) minmax(0,1fr)}
+.sd section,#p2 #ls section{grid-template-columns:minmax(0,1fr);gap:4px}.sd section h2.d,#p2 #ls section h2.d{padding-top:6px}
+.sd .sc .txt,#p2 #ls .sc .txt{display:block}
+}
 </style>
 </head>
 <body>
-<main id="p"></main>
-<nav id="nav" aria-label="Menu" hidden><div>
+<main id="m"><div id="p"></div><aside id="p2" aria-label="Dettaglio del conto"></aside></main>
+<nav id="nav" aria-label="Menu" hidden><span class="pc marca">Furio</span><div>
 <button data-v="home"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>Home</button>
 <button data-v="analisi"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V6M17 16V9"/></svg>Analisi</button>
 <button data-v="scadenze"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4"/></svg>Scadenze</button>
 <button data-v="aggiungi" class="piu"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1f4f94" stroke="none"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.500"/></svg>Aggiungi</button>
-</div></nav>
+</div><button class="pc" id="im2"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Impostazioni</button><p class="pc piede" id="st2"></p></nav>
 <dialog id="dl" aria-label="Dettaglio"></dialog>
 <div id="msg" role="status" hidden></div>
 <script>
@@ -82,7 +126,8 @@ var M=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto'
 G=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'],
 NOMI={'Conto Revolute':'Revolut','Wellfare':'Welfare','Buoni Pasto':'Buoni pasto','Scalable':'Liquidità Conto Titoli'};
 var D=null,V='home',occupato=false,ultimo=0,A={s:null,m:null,t:0,cat:'',g:null,p:0,ft:'',fs:'',c:''},S={pag:0,fino:45,q:'',c:'',f:{}},TD='',Q=null,N=null;
-function $(i){return document.getElementById(i)}
+var RP='p';                                                /* 'p2' mentre si disegna il riquadro di destra, solo sul computer */
+function $(i){return document.getElementById(i==='p'?RP:i)}
 function leggi(k){try{return JSON.parse(localStorage.getItem('furio_'+k))}catch(e){return null}}
 function scrivi(k,v){try{localStorage.setItem('furio_'+k,JSON.stringify(v))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
@@ -354,7 +399,11 @@ var LOCALI={
     i[sc[0]]=c?-p.cent:p.cent;metti(p.data,1,'Risparmi','Ricarica Plafond',(c?'Acquisto ':'Vendita ')+v[1],i);t.ultima=[(c?'Acquisto ':'Vendita ')+v[1],i[sc[0]],p.data];
     return {foglio:D.fogli[foglioDi(p.data.slice(0,7))]}}
 };
-var ST='';function stato(t){ST=t;var s=$('st');if(s)s.textContent=quando()}
+var ST='';/* Cerchio rosso sull'icona: scadenze da fare gia passate, di oggi o di domani. Stesso conto in Codice.gs (inevase_).
+   I PAC di oggi e domani no, li registra Furio. Compare solo con le notifiche attive. */
+function inevase(){var o=oggi(),d=giorno(o,1);return D.scadenze.filter(function(s){return !s[1]&&s[5]&&s[0]<=d&&!(ePac(s)&&s[0]>=o)}).length}
+function cerchio(){if(!D||!navigator.setAppBadge)return;var n=inevase();try{(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(function(){})}catch(e){}}
+function stato(t){ST=t;cerchio();['st','st2'].forEach(function(i){var s=$(i);if(s)s.textContent=quando()})}
 function quando(){var n=attesa();return n?(n===1?'1 modifica':n+' modifiche')+(invio?', invio al file…':' da inviare al file'):ST||(D?'Letto il '+D.lettoIl.slice(0,5)+' alle '+D.lettoIl.slice(11):'')}
 
 /* ---- schermate ---- */
@@ -369,7 +418,7 @@ function disegna(fermo){
 }
 function chiaveF(s){return s[0]+'|'+chiaveV(s)+'|'+s[5]}
 function vai(v){V=v;S.f={};if(v!=='aggiungi')N=null;disegna()}
-$('nav').onclick=function(e){var b=e.target.closest('button');if(b)vai(b.dataset.v)};
+$('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.v)vai(b.dataset.v)};
 
 function collega(){
   $('p').innerHTML='<h1 style="color:var(--acc);margin-bottom:12px">Furio</h1><div class="card pila"><h2>Collega Furio al tuo file</h2><p style="margin:0">Apri l\'email "Furio: codice di collegamento", copia tutta la riga che inizia con https e incollala qui.</p><div><label class="t" for="cd">Codice di collegamento</label><input class="c" id="cd" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button class="go" id="cg">Collega</button></div>';
@@ -395,20 +444,29 @@ function bonifici(L){
     (g||ec?'<button class="alt" data-bon="'+i+'" style="margin-top:8px">Fatto: registra il giroconto</button>':er?'<button class="alt" data-corr="'+esc(x.conto)+'" style="margin-top:8px">Cerca la voce da correggere</button>':'')+'</div>'}).join('')+'</div>'}
 function registraB(x){N=nuovo('giroconto');N.conto=D.saldi.filter(function(s){return s[0].toLowerCase()==='scalable'})[0][0];N.verso=x.conto;if(x.tipo==='eccedenza'){N.verso=N.conto;N.conto=x.conto}else N.conto=x.da;N.imp=fmt(x.cent);V='aggiungi';disegna();window.scrollTo(0,0)}
 
+/* i conti della Home in tre gruppi, chiusi all'apertura: HG ricorda quali sono aperti */
+var HG={};
+var rigaH=function(s){return s[2]?'<button class="r riga" data-dep="'+esc(s[0])+'" style="width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left"><span>'+esc(s[0]||'Conto Titoli')+' <span class="sub">capitale</span></span><b style="white-space:nowrap">'+eur(s[1])+' ›</b></button>':'<button class="r riga" data-conto="'+esc(s[0])+'" style="width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left"><span>'+esc(conto(s[0]))+(function(x){return x&&x[4]?'<span class="sub" style="display:block">'+fmt(-x[5])+' € su '+esc(conto(x[1]))+' il '+it(x[4]).slice(0,5)+'</span>':''})(cartaDi(s[0]))+'</span><b class="'+(s[1]<0?'neg':'')+'" style="white-space:nowrap">'+eur(s[1])+' ›</b></button>'};
+function eCarta(n){return !!cartaDi(n)||/^carta /i.test(n)}
+function gruppiH(c){
+  return [['cc','Conto corrente',function(s){return !s[2]&&!eCarta(s[0])}],['ca','Carta di credito',function(s){return !s[2]&&eCarta(s[0])}],['ti','Conto titoli',function(s){return !!s[2]}]].map(function(g){
+    var L=c.filter(g[2]),t=0,k=0,ap=!!HG[g[0]];if(!L.length)return '';L.forEach(function(s){t+=s[1];if(s[1]<0&&g[0]==='cc')k++});
+    return '<button class="r riga gru" data-gr="'+g[0]+'" aria-expanded="'+ap+'"><span><b>'+g[1]+'</b> <span class="sub">'+L.length+'</span>'+(k?'<span class="sub neg" style="display:block">'+(k===1?'1 conto':k+' conti')+' in rosso</span>':'')+'</span><b class="'+(t<0?'neg':'')+'" style="white-space:nowrap">'+eur(t)+' '+(ap?'\u25b4':'\u25be')+'</b></button>'+(ap?'<div class="gli">'+L.map(rigaH).join('')+'</div>':'')}).join('')}
 function home(){
   var bon=pianoOggi(D);
   var m=D.oggi.slice(0,7),a=somma(finora(m)),t=somma(delMese(m)),man=t.d-a.d,tot=0;
-  var c=D.saldi.filter(function(s){return s[1]}).sort(function(x,y){return y[1]-x[1]});if(D.titoli)c.push(['',D.titoli.capitale,1]);D.depositi.forEach(function(x){c.push([x.nome,x.capitale,1])});c.sort(function(x,y){return y[1]-x[1]});c.forEach(function(s){tot+=s[1]});
+  var vi=visibili(),c=D.saldi.filter(function(s){return s[1]||(eCarta(s[0])&&vi.indexOf(s[0])>=0)}).sort(function(x,y){return y[1]-x[1]});if(D.titoli)c.push(['',D.titoli.capitale,1]);D.depositi.forEach(function(x){c.push([x.nome,x.capitale,1])});c.sort(function(x,y){return y[1]-x[1]});c.forEach(function(s){tot+=s[1]});
   $('p').innerHTML='<div class="r testa"><div><h1 style="color:var(--acc)">Furio</h1><div class="sub" id="st">'+esc(quando())+'</div></div><button class="ic" id="im" aria-label="Impostazioni"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button></div>'+
   (D.prova?'<div class="avv">Stai lavorando sulla copia di prova: il file vero non viene toccato.</div>':'')+avvisoNot()+(function(){var x=mesePrev();return x.fonte<m&&D.mesi.indexOf(x.fonte)>=0?'<div class="card pila"><div><h2>Previsione di '+mese(x.mese)+'</h2><div class="sub">'+grande(mese(x.fonte))+' è finito: la bozza si può preparare.</div></div><button class="go" id="pv" style="min-height:46px">Prepara la bozza</button></div>':''})()+
   (bon.length?'<button class="avv" id="bo" style="display:block;width:100%;border:0;text-align:left">'+bon.slice(0,3).map(function(x){return x.tipo==='eccedenza'?'<b>Eccedenza su '+esc(conto(x.conto))+'</b><br>Il '+it(x.entro).slice(0,5)+' sposta '+eur(x.cent)+' su '+LT:x.tipo==='errore'?'<b>Errore: '+esc(conto(x.conto))+' in rosso dal '+it(x.data)+'</b><br>'+(x.voce?'Controlla "'+esc(x.voce)+'" e correggila':'Controlla le voci e correggile'):x.tipo==='giro'?'<b>'+esc(conto(x.conto))+' '+sogliaB(x)+(x.data<=D.oggi?' da oggi':' dal '+it(x.data))+'</b><br>'+(/contant/i.test(x.conto)?'Preleva ':'Bonifica ')+eur(x.cent)+' da '+esc(conto(x.da))+' '+(x.entro<=D.oggi?'oggi':'entro il '+it(x.entro).slice(0,5)):'<b>'+esc(conto(x.conto))+' in rosso dal '+it(x.data)+'</b><br>Mancano '+eur(x.cent)}).join('<span style="display:block;height:8px"></span>')+(bon.length>3?'<br>e altri '+(bon.length-3):'')+' ›</button>':'')+
   '<section class="card blu"><div style="font-size:15px">Saldo di '+mese(m)+', a oggi</div><div class="big">'+seg(a.d)+' €</div><div class="g2" style="margin:6px 0 10px"><div><div class="sub">Entrate</div><b>'+eur(a.e)+'</b></div><div><div class="sub">Uscite</div><b>'+eur(a.u)+'</b></div></div><div style="border-top:1px solid #5279b3;padding-top:10px;font-size:14px">Previsto a fine mese: <b>'+seg(t.d)+' €</b>'+(man<0?', con '+eur(-man)+' ancora da pagare':man>0?', con '+eur(man)+' ancora da incassare':'')+'</div></section>'+
-  '<section class="card" style="padding-bottom:4px"><div class="r" style="padding-bottom:8px"><h2>Saldi dei conti</h2><b>'+eur(tot)+'</b></div>'+(c.length?c.map(function(s){return s[2]?'<button class="r riga" data-dep="'+esc(s[0])+'" style="width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left"><span>'+esc(s[0]||'Conto Titoli')+' <span class="sub">capitale</span></span><b style="white-space:nowrap">'+eur(s[1])+' ›</b></button>':'<button class="r riga" data-conto="'+esc(s[0])+'" style="width:100%;border-width:1px 0 0;background:none;padding:0;text-align:left"><span>'+esc(conto(s[0]))+(function(x){return x&&x[4]?'<span class="sub" style="display:block">'+fmt(-x[5])+' € su '+esc(conto(x[1]))+' il '+it(x[4]).slice(0,5)+'</span>':''})(cartaDi(s[0]))+'</span><b class="'+(s[1]<0?'neg':'')+'" style="white-space:nowrap">'+eur(s[1])+' ›</b></button>'}).join(''):'<p class="sub">Nel file manca il foglio di '+mese(m)+'.</p>')+'</section>'+
+  '<section class="card" style="padding-bottom:4px"><div class="r" style="padding-bottom:8px"><h2>Saldi dei conti</h2><b>'+eur(tot)+'</b></div>'+(c.length?gruppiH(c):'<p class="sub">Nel file manca il foglio di '+mese(m)+'.</p>')+'</section>'+
   errate().map(function(o){return '<div class="avv" style="background:var(--kob);color:#8f1a1a"><b>Modifica non salvata nel file</b><br>'+esc(descrivi(o))+'<br>'+esc(o.err)+'<div class="g2" style="margin-top:8px"><button class="alt" data-rip="'+o.id+'">Riprova</button><button class="alt neg" data-but="'+o.id+'">Scarta</button></div></div>'}).join('')+
   (D.problemi.length?'<div class="avv"><b>Da controllare nel file</b><br>'+D.problemi.map(esc).join('<br>')+'</div>':'');
   $('im').onclick=impostazioni;if($('bo'))$('bo').onclick=function(){S.pag=0;S.q='';vai('scadenze')};if($('pv'))$('pv').onclick=apriPrev;
-  $('p').onclick=function(e){if(V!=='home')return;var z=e.target.closest('[data-rip],[data-but]');
+  $('p').onclick=function(e){if(V!=='home'&&!(largo()&&/^(conto|titoli)$/.test(V)))return;var z=e.target.closest('[data-rip],[data-but]');
     if(z){var id=z.dataset.rip||z.dataset.but;CODA=CODA.filter(function(o){if(o.id!==id)return true;if(z.dataset.but)return false;o.s='a';o.n=0;return true});salvaCoda();ricalcola();disegna(true);aggiorna(false);return}
+    var gr=e.target.closest('[data-gr]');if(gr){HG[gr.dataset.gr]=!HG[gr.dataset.gr];disegna(true);return}
     var t=e.target.closest('[data-dep]');if(t){TD=t.dataset.dep;vai('titoli');return}var b=e.target.closest('[data-conto]');if(b){C={n:b.dataset.conto,q:'',k:80};vai('conto')}};
   var n=$('attN');if(n)n.onclick=attiva;
 }
@@ -518,9 +576,12 @@ function prezzi(){
   if(!D||(!D.titoli&&!D.depositi.length)||attesa()||(Q&&Date.now()-Q.t<600000)||prezzi.v)return;prezzi.v=1;
   chiama('quotazioni').then(function(r){if(r.t){Q=r;scrivi('quote',r);if(V==='titoli'&&!$('dl').open)disegna(true)}},function(){}).finally(function(){prezzi.v=0});
 }
+/* valore di un'unita': le obbligazioni si quotano per 100 di nominale. Stesso testo in Codice.gs (unita_) */
+function unita(p,q,cap){var m=q>0?cap/100/q:0;return m>0&&Math.abs(Math.log(p/100/m))<Math.abs(Math.log(p/m))?p/100:p}
 function valore(v){                                      /* [centesimi, e' una quotazione?] */
   var p=Q&&v[5]&&Q.p[v[5]],x=p?Math.round(p*v[4]*100):0;
   if(x&&(v[3]===null||v[5].indexOf('CURRENCY:')===0||Math.abs(x/v[3]-1)<.3))return [x,true];   /* uno scarto oltre il 30% dal file fa pensare a un titolo diverso */
+  if(v[8]&&v[4])return [Math.round(unita(v[8],v[4],v[2])*v[4]*100),false,v[9]||'?'];
   return [v[3]===null?v[2]:v[3],false];
 }
 function perc(c,su){return su?(c>0?'+':c<0?'\u2212':'')+(Math.abs(c)/su*100).toFixed(1).replace('.',',')+'%':''}
@@ -534,8 +595,8 @@ function titoli(){
   (TD?'<div class="card r"><span><span class="sub">Il denaro passa da</span><br>'+esc(conto(t.conto))+'</span><button class="alt" id="tm0" style="width:auto;min-height:44px;padding:0 14px;flex:none">Modifica</button></div>':'')+'<div class="g2" style="margin-bottom:14px"><button class="go" id="tc" style="min-height:48px">Compra</button><button class="alt" id="tv" style="min-height:48px">Vendi</button></div>'+
   (t.ultima?'<div class="card r"><span><span class="sub">Ultima operazione, '+it(t.ultima[2])+'</span><br>'+esc(t.ultima[0])+', '+eur(Math.abs(t.ultima[1]))+'</span><button class="alt neg" id="tu" style="width:auto;min-height:44px;padding:0 14px;flex:none">Annulla</button></div>':'')+
   gr.map(function(g){return '<section class="card" style="padding-bottom:4px"><div class="r" style="padding-bottom:8px"><h2>'+esc(g.n)+'</h2><b>'+eur(g.a)+'</b></div>'+g.v.map(function(z){var v=z[0],x=z[1],k=x[0]-v[2];
-    return '<button class="r riga" data-t="'+t.voci.indexOf(v)+'" style="width:100%;border-width:1px 0 0;background:none;text-align:left;padding:8px 0;align-items:flex-start"><span style="min-width:0"><span style="display:block;overflow-wrap:anywhere">'+esc(v[1])+'</span><span class="sub">Capitale '+fmt(v[2])+'</span></span><span style="text-align:right;flex:none"><b style="display:block">'+fmt(x[0])+'</b><span class="sub '+(k<0?'neg':k>0?'pos':'')+'">'+seg(k)+(k?' ('+perc(k,v[2])+')':'')+'</span><span class="sub" style="display:block">'+(x[1]?(Q.g&&Q.g[v[5]]?'chiusura '+it(Q.g[v[5]]).slice(0,5):'quotazione'):v[3]===null?(TD?'senza quotazione':'valore assente'):'dal file')+' ›</span></span></button>'}).join('')+'</section>'}).join('')+
-  '<p class="sub">'+(qn?'"Quotazione": prezzo di Google letto alle '+('0'+o.getHours()).slice(-2)+':'+('0'+o.getMinutes()).slice(-2)+(new Date().toDateString()===o.toDateString()?'':' del '+o.getDate()+'/'+(o.getMonth()+1))+', può avere 20 minuti di ritardo, moltiplicato per la quantità scritta nel file. ':'')+(TD?'"Senza quotazione": conta il capitale. Per collegarla tocca il titolo e scrivi l\'ISIN.</p>':'"Dal file": valore scritto nel foglio '+esc(t.foglio)+'.</p>');
+    return '<button class="r riga" data-t="'+t.voci.indexOf(v)+'" style="width:100%;border-width:1px 0 0;background:none;text-align:left;padding:8px 0;align-items:flex-start"><span style="min-width:0"><span style="display:block;overflow-wrap:anywhere">'+esc(v[1])+'</span><span class="sub">Capitale '+fmt(v[2])+'</span></span><span style="text-align:right;flex:none"><b style="display:block">'+fmt(x[0])+'</b><span class="sub '+(k<0?'neg':k>0?'pos':'')+'">'+seg(k)+(k?' ('+perc(k,v[2])+')':'')+'</span><span class="sub" style="display:block">'+(x[1]?(Q.g&&Q.g[v[5]]?'chiusura '+it(Q.g[v[5]]).slice(0,5):'quotazione'):x[2]?'prezzo '+(x[2]==='?'?'senza data':'del '+it(x[2])):v[3]===null?(TD?'senza quotazione':'valore assente'):'dal file')+' ›</span></span></button>'}).join('')+'</section>'}).join('')+
+  '<p class="sub">'+(qn?'"Quotazione": prezzo di Google letto alle '+('0'+o.getHours()).slice(-2)+':'+('0'+o.getMinutes()).slice(-2)+(new Date().toDateString()===o.toDateString()?'':' del '+o.getDate()+'/'+(o.getMonth()+1))+', può avere 20 minuti di ritardo, moltiplicato per la quantità scritta nel file. ':'')+(TD?'"Senza quotazione": conta il capitale. Tocca il titolo per scrivere il prezzo a mano.</p>':'"Dal file": valore scritto nel foglio '+esc(t.foglio)+'.</p>');
   $('p').onclick=function(e){if(V!=='titoli')return;var b=e.target.closest('[data-t]');if(b)dettTitolo(dep().voci[+b.dataset.t])};
   if($('tm0'))$('tm0').onclick=function(){unDeposito(t)};
   $('ind').onclick=function(){vai('home')};$('tc').onclick=function(){opera('compra')};$('tv').onclick=function(){opera('vendi')};
@@ -547,12 +608,20 @@ function dettTitolo(v){
   var x=valore(v),rif=v[4]?(v[3]||v[2])/100/v[4]:0;
   apri(titolo(v[1])+'<div class="pila"><div class="card" style="margin:0"><div class="r riga" style="border:0"><span>Quantità</span><b>'+(v[4]?qit(v[4]):'non scritta nel file')+'</b></div>'+(v[4]?'<div class="r riga"><span>Prezzo medio</span><b>'+eur(Math.round(v[2]/v[4]))+'</b></div>':'')+'<div class="r riga"><span>Capitale</span><b>'+eur(v[2])+'</b></div><div class="r riga"><span>Valore attuale</span><b>'+eur(x[0])+'</b></div></div>'+
   '<div><label class="t" for="tn">Quantità posseduta</label><div class="g2"><input class="c" id="tn" inputmode="decimal" value="'+(v[4]?qit(v[4]):'')+'"><button class="alt" id="tns">Correggi</button></div><div class="sub">Il capitale non cambia. Serve dopo un PAC, dove Furio calcola la quantità dal prezzo.</div></div>'+
+  (TD&&v[4]?'<div class="card pila" style="margin:0"><h2>Prezzo a mano</h2><div class="g2"><div><label class="t" for="pz">Prezzo attuale</label><input class="c" id="pz" inputmode="decimal" autocomplete="off" placeholder="0,00" value="'+(v[8]?qit(v[8]):'')+'"></div><div><label class="t" for="pd">Data del prezzo</label><input class="c" id="pd" type="date" max="'+oggi()+'" value="'+(v[9]||oggi())+'"></div></div><div class="box" id="pr1" aria-live="polite"></div><button class="go" id="ps" style="min-height:46px">Salva il prezzo</button>'+(v[8]?'<button class="alt neg" id="px">Togli il prezzo</button>':'')+(x[1]?'<div class="sub">Ora Furio usa la quotazione automatica: il prezzo a mano vale solo se manca.</div>':'')+'</div>':'')+
   (v[4]?'<div><label class="t" for="ti2">ISIN</label><input class="c" id="ti2" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+esc(v[7]||'')+'"></div><button class="go" id="tq">Cerca la quotazione</button><div class="box" id="tr" hidden aria-live="polite"></div>':'<div class="sub">Per collegare la quotazione, nella cella del capitale del file scrivi quantità per prezzo medio.</div>')+'</div>');
   $('tns').onclick=function(){var q=quant($('tn').value);if(!q)return msg('Quantità non valida.',true);salva('quantita',{nome:v[1],deposito:TD,quantita:q},'Quantità corretta').then(function(){v[4]=q;chiudi();disegna(true)},function(){})};
+  if($('ps')){
+    var dico=function(){var p=quant($('pz').value),u=p?unita(p,v[4],v[2]):0,t=Math.round(u*v[4]*100);
+      $('pr1').textContent=!p?'Obbligazioni: la quotazione, per esempio 100,31. Fondi: il valore di una quota.':qit(v[4])+' × '+qit(p)+(u!==p?' / 100':'')+' = '+eur(t)+'. Rispetto al capitale: '+seg(t-v[2])+' €.'};
+    $('pz').oninput=function(){$('pd').value=oggi();dico()};dico();
+    var manda=function(p,d,m){salva('prezzo',{nome:v[1],deposito:TD,prezzo:p,data:d},m).then(function(){v[8]=p;v[9]=p?d:'';chiudi();disegna(true)},function(){})};
+    $('ps').onclick=function(){var p=quant($('pz').value),d=$('pd').value;if(!p)return msg('Prezzo non valido.',true);if(!d||d>oggi())return msg('Controlla la data.',true);manda(p,d,'Prezzo salvato')};
+    if($('px'))$('px').onclick=function(){manda(0,'','Prezzo tolto')}}
   if($('tq'))$('tq').onclick=function(){var c=$('ti2').value.trim().toUpperCase();if(c&&!isinOk(c))return msg('ISIN non valido: controlla i 12 caratteri.',true);
     msg('Cerco, ci vuole qualche secondo');
     salva('isin',{nome:v[1],isin:c,riferimento:rif},c?'Ricerca finita':'ISIN tolto').then(function(r){Q=null;prezzi();if(!$('tr'))return;$('tr').hidden=!c;
-      $('tr').textContent=(r.riconosciuto?'Riconosciuto: '+r.riconosciuto+'. ':'')+(r.prezzo?(r.chiusura?'Chiusura del '+it(r.chiusura):'Prezzo')+': '+fmt(Math.round(r.prezzo*100))+' €. Collegato.':r.codice&&!r.chiaveAV?'Google non lo fornisce. Con la chiave Alpha Vantage (Impostazioni) Furio prova la chiusura di Xetra.':'Quotazione non trovata: resta il valore del file.')},function(){})};
+      $('tr').textContent=(r.riconosciuto?'Riconosciuto: '+r.riconosciuto+'. ':'')+(r.prezzo?(r.chiusura?'Chiusura del '+it(r.chiusura):'Prezzo')+': '+fmt(Math.round(r.prezzo*100))+' €. Collegato.':r.codice&&!r.chiaveAV?'Google non lo fornisce. Con la chiave Alpha Vantage (Impostazioni) Furio prova la chiusura di Xetra.':(TD?'Quotazione non trovata: scrivi il prezzo a mano, qui sopra.':'Quotazione non trovata: resta il valore del file.'))},function(){})};
 }
 function quant(s){s=String(s).trim().replace(/\s/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):0}
 function qit(n){return String(+n.toFixed(6)).replace('.',',')}
@@ -777,7 +846,7 @@ function impostazioni(){
   apri(titolo('Impostazioni')+'<div class="pila"><div class="card pila" style="margin:0"><h2>Notifiche</h2><div>'+t+'</div>'+(on?'<button class="alt" id="ip">Invia una notifica di prova</button>':supporta()&&Notification.permission!=='denied'?'<button class="go" id="ia">Attiva le notifiche</button>':'')+'<div class="sub">Arrivano tra le 9 e le 10, il giorno prima e il giorno della scadenza. Per i bonifici anche 5 giorni prima, con l\'importo. Per spegnerne una sola, tocca la sua campanella in Scadenze.</div></div><div class="card pila" style="margin:0"><h2>File Google</h2><div>'+(D.prova?'Copia di prova':'File vero')+', '+esc(quando()).toLowerCase()+'</div><button class="alt" id="ig">Aggiorna ora</button></div><div class="card pila" style="margin:0"><h2>Conti</h2><div>Cambia i nomi, aggiungi o togli un conto.</div><button class="alt" id="ic">Gestisci i conti</button></div><div class="card pila" style="margin:0"><h2>Previsione a 12 mesi</h2><div>Il prossimo foglio da creare è '+mese(mesePrev().mese)+'.</div><button class="alt" id="iv">Apri la bozza</button></div><div class="card pila" style="margin:0"><h2>Prezzi che Google non ha</h2><div>'+(Q&&Q.chiaveAV?'Collegati ad Alpha Vantage: prezzo di chiusura.':'Per ora MSCI China e oro. Con una chiave gratuita di Alpha Vantage, Furio prova a leggere la chiusura di Xetra.')+'</div><button class="alt" id="ik">'+(Q&&Q.chiaveAV?'Cambia o togli la chiave':'Inserisci la chiave')+'</button></div><button class="alt neg" id="is">Scollega questo telefono</button></div>');
   if($('ip'))$('ip').onclick=function(){chiama('prova').then(function(){msg('Inviata')},function(e){msg(e.message,true)})};
   if($('ia'))$('ia').onclick=attiva;$('ig').onclick=function(){chiudi();aggiorna(true)};$('ic').onclick=conti;$('iv').onclick=function(){chiudi();apriPrev()};$('ik').onclick=chiaveAV;
-  $('is').onclick=function(){if(attesa())return msg('Ci sono modifiche non ancora inviate al file: attendi qualche secondo.',true);if(this.dataset.ok){['codice','dati','notifiche','coda','bozza'].forEach(function(k){localStorage.removeItem('furio_'+k)});var f=function(){location.reload()};
+  $('is').onclick=function(){if(attesa())return msg('Ci sono modifiche non ancora inviate al file: attendi qualche secondo.',true);if(this.dataset.ok){['codice','dati','notifiche','coda','bozza'].forEach(function(k){localStorage.removeItem('furio_'+k)});if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});var f=function(){location.reload()};
     return supporta()?navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){return s&&s.unsubscribe()}).then(f,f):f()}this.dataset.ok=1;this.textContent='Tocca ancora per scollegare'};
 }
 
@@ -856,6 +925,61 @@ function nuovoConto(t,k){
     salva('aggiungiConto',{nome:x,saldo:t==='carta'||neg?-v||0:v,tipo:t,addebito:k.a,giorno:k.g},function(r){return restano(r,t==='carta'?'Carta aggiunta':'Conto aggiunto in '+r.fogli+' fogli')}).then(function(){N=null;chiudi()},no)};
 }
 
+/* ---- computer ----
+   Le schermate restano quelle del telefono: qui si dispongono su piu' colonne. Sotto i 1024 pixel non succede nulla. */
+var MQ=window.matchMedia('(min-width:1024px)');
+function largo(){return MQ.matches}
+function fuoco(f){                                          /* ridisegnando, il cursore resta dov'era */
+  var a=document.activeElement,k=null,p=null;
+  if(a&&a!==document.body&&!$('dl').contains(a)){
+    if(a.id)k='#'+a.id;else if(a.dataset)['data-gr','data-tipo','data-che','data-conto','data-modo','data-dep','data-m','data-t','data-p','data-g','data-c'].some(function(n){if(a.hasAttribute(n)){k='['+n+'="'+CSS.escape(a.getAttribute(n))+'"]';return true}});
+    try{p=a.selectionStart}catch(e){}}
+  f();
+  if(k&&!a.isConnected){var z=$('m').querySelector(k);if(z){z.focus({preventScroll:true});if(typeof p==='number')try{z.setSelectionRange(p,p)}catch(e){}}}
+}
+function forma(c){$('m').className=c;if(c!=='due')$('p2').innerHTML=''}
+function incolonna(cl,sx,dx){                               /* sx e dx: elementi gia' disegnati, spostati in due colonne */
+  var w=document.createElement('div');w.className='colonne '+cl;
+  [sx,dx].forEach(function(L,i){var d=document.createElement('div');if(!i)d.className='lato';L.forEach(function(e){d.appendChild(e)});w.appendChild(d)});
+  document.getElementById('p').appendChild(w)}
+function figli(){return [].slice.call(document.getElementById('p').children)}
+function aDestra(f){RP='p2';try{f()}finally{RP='p'}}
+var tel={home:home,storico:storico,titoli:titoli,analisi:analisi,scadenze:scadenze,aggiungi:aggiungi,previsione:previsione,impostazioni:impostazioni,collega:collega};
+function primo(){return visibili()[0]||''}                   /* all'apertura: il primo conto del file */
+function doppia(){                                          /* Home: conti a sinistra, il conto scelto a destra */
+  fuoco(function(){
+    forma('due');
+    if(V==='conto'&&!D.saldi.some(function(s){return s[0]===C.n}))V='home';
+    if(V==='home'){C={n:primo(),q:'',k:80};V='conto'}
+    tel.home();document.querySelector('#p h1').textContent='Home';
+    if(V==='titoli')aDestra(tel.titoli);else if(C.n)aDestra(tel.storico);
+    [].forEach.call(document.querySelectorAll('#p [data-conto],#p [data-dep]'),function(b){
+      if(V==='titoli'?b.dataset.dep===TD:b.dataset.conto===C.n)b.setAttribute('aria-current','true')});
+  })}
+home=function(){largo()?doppia():tel.home()};
+storico=function(){largo()?doppia():tel.storico()};
+titoli=function(){largo()?doppia():tel.titoli()};
+analisi=function(){if(!largo())return tel.analisi();
+  fuoco(function(){forma('');tel.analisi();var f=figli();if(f.length>3)incolonna('an',f.slice(1,3),f.slice(3))})};
+scadenze=function(){if(!largo())return tel.scadenze();
+  fuoco(function(){forma('');tel.scadenze();var f=figli();incolonna('sd',f.slice(1,-1),f.slice(-1))})};
+previsione=function(){if(!largo())return tel.previsione();
+  fuoco(function(){forma('');tel.previsione();var f=figli(),i=-1;f.forEach(function(e,k){if(i<0&&e.tagName==='SECTION')i=k});if(i>0)incolonna('pv',[f[i]],f.slice(1,i).concat(f.slice(i+1)))})};
+aggiungi=function(){if(!largo())return tel.aggiungi();
+  fuoco(function(){tel.aggiungi();var x=N&&N.conto,pac=N&&N.tipo==='scadenza'&&N.che==='pac',y=C;
+    if(!x||pac)return forma('stretto');
+    forma('due');C={n:x,q:'',k:12};aDestra(tel.storico);var a=$('al');if(a)a.remove();var q=$('cq');if(q)q.remove();if($('mc0'))$('mc0').remove();C=y;
+    $('p2').querySelector('h1').textContent='Ultime voci: '+conto(x);
+    $('ls').onclick=null;[].forEach.call($('ls').querySelectorAll('[data-e]'),function(b){b.parentNode.style.paddingRight='14px';b.remove()});
+    if(!N.imp&&document.activeElement===document.body)$('im').focus();
+    var c=$('co');if(c)c.addEventListener('change',function(){aggiungi()})})};
+collega=function(){forma(largo()?'stretto':'');tel.collega()};
+impostazioni=function(){tel.impostazioni();if(!largo())return;
+  var w=document.createTreeWalker($('dl'),NodeFilter.SHOW_TEXT),n;
+  while(n=w.nextNode())n.nodeValue=n.nodeValue.replace('Attive su questo telefono','Attive su questo computer').replace('Scollega questo telefono','Scollega questo computer').replace('Apri Impostazioni del telefono, Notifiche, Furio e consentile','Clicca il lucchetto accanto all\'indirizzo, oppure Impostazioni di Windows, Notifiche, e consentile').replace('tocca la sua campanella','clicca la sua campanella')};
+$('im2').onclick=function(){impostazioni()};
+MQ.addEventListener('change',function(){if(!largo())forma('');disegna(false)});
+
 /* ---- avvio ---- */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 if(location.hash==='#scadenze')V='scadenze';var daAvviso=location.hash==='#previsione';
@@ -866,7 +990,7 @@ if(leggi('codice')){aggiorna(false);
   if(D&&supporta()&&Notification.permission==='granted')navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s||s.endpoint!==leggi('notifiche'))return iscrivi()}).catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(!leggi('codice'))return;if(document.hidden)alloSfondo();else if(attesa()||Date.now()-ultimo>20000)aggiorna(false)});
 window.addEventListener('pagehide',alloSfondo);window.addEventListener('online',function(){if(leggi('codice'))aggiorna(false)});
-setInterval(function(){if(!document.hidden&&leggi('codice')&&(attesa()||Date.now()-ultimo>60000))aggiorna(false)},30000);
+setInterval(function(){if(!document.hidden&&leggi('codice')&&(attesa()||Date.now()-ultimo>(largo()?180000:60000)))aggiorna(false)},30000);
 })();
 </script>
 </body>
